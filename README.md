@@ -5,9 +5,10 @@ Web huấn luyện viên giảm cân bằng tiếng Việt, dành cho người m
 ## Có gì trong web
 
 - **Bắt đầu:** hỏi từng bước về cơ thể, sức khoẻ, thói quen, tự gợi ý mục tiêu chặng đầu.
-- **Hôm nay:** mỗi ngày một bài học ngắn trong 14 ngày đầu, buổi tập, bữa ăn, cân nặng và số bước chân trong ngày.
+- **Hôm nay:** bốn vòng tiến độ (học, tập, ăn, đi bộ), mỗi ngày một bài học ngắn trong 14 ngày đầu, buổi tập, bữa ăn, cân nặng và số bước chân trong ngày.
 - **Tập:** lịch theo tuần tại nhà hoặc phòng gym, hình động tác, bấm giờ nghỉ, hỏi thể trạng trước buổi tập, độ khó đổi theo phản hồi và số buổi đã tập.
-- **Ăn:** mục tiêu calo và đạm, thực đơn món Việt cho người tự nấu hoặc ăn ngoài, danh sách đi chợ cho 3 ngày.
+- **Thư viện động tác:** hơn 40 động tác có hình chuyển động, chia theo nhóm cơ. Bài nào không hợp thì đổi sang bài cùng nhóm cơ. Cuối buổi có giãn cơ bấm giờ sẵn.
+- **Ăn:** 80 lựa chọn món, xem trước 7 ngày, tự chọn món hoặc tìm theo nguyên liệu đang có. Mục tiêu calo và đạm, thực đơn món Việt cho người tự nấu hoặc ăn ngoài, danh sách đi chợ cho 3 ngày.
 - **Tiến độ:** biểu đồ cân nặng, nhận xét xu hướng và đề xuất chỉnh mức ăn.
 - **Hỏi PT:** trả lời câu hỏi thường gặp theo hướng dẫn soạn sẵn, không dùng AI.
 
@@ -36,6 +37,8 @@ Với tài khoản GitHub miễn phí, kho mã phải ở chế độ công khai
 | `js/exercises.js` | Động tác và hình minh hoạ |
 | `js/foods.js` | Nguyên liệu, món ăn |
 | `js/plan.js` | Tính calo, xếp lịch tập và thực đơn |
+| `js/art.js` | Biểu tượng và hình món ăn vẽ từ nguyên liệu |
+| `js/sheet.js` | Bảng chi tiết động tác, đổi bài, chọn món |
 | `js/coach.js` | Câu trả lời của mục Hỏi PT |
 | `js/store.js` | Lưu, sao lưu và khôi phục dữ liệu |
 | `js/views.js` | Các màn hình |

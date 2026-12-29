@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 // Các tệp js là script thường dùng chung phạm vi, nên gộp lại để chạy thử ngoài trình duyệt.
 function app(profile = {}, days = {}) {
-  const src = ['util', 'exercises', 'foods', 'store', 'plan', 'views', 'coach']
+  const src = ['util', 'exercises', 'foods', 'store', 'plan', 'art', 'sheet', 'views', 'coach']
     .map((n) => fs.readFileSync(path.join(__dirname, '..', 'js', n + '.js'), 'utf8'))
     .join('\n');
   const none = () => {};
@@ -39,7 +39,7 @@ function app(profile = {}, days = {}) {
     ...profile,
   };
   return vm.runInContext(
-    `${src};P=${JSON.stringify(p)};D=${JSON.stringify(days)};({nutr,session,meal,clean,reply,add,X,SL,suggest,weekly,HC,dtext,mins,bmi,P,D})`,
+    `${src};P=${JSON.stringify(p)};D=${JSON.stringify(days)};({nutr,session,meal,clean,reply,add,X,SL,suggest,weekly,HC,dtext,mins,bmi,P,D,alts,banned,cool,warm,M,MO,I,LOOK,cook,dish,GR,GYM_ONLY,HARD,BAN,body})`,
     ctx,
   );
 }
@@ -74,9 +74,9 @@ test('lịch tập tránh động tác gây đau', () => {
   const bad = {
     goi: ['squat', 'lunge', 'legpress'],
     lung: ['hinge', 'row', 'lunge', 'seatrow'],
-    vai: ['press', 'chest', 'pulldown', 'wall', 'kneepush', 'pushup', 'birddog'],
+    vai: ['press', 'chest', 'pulldown', 'wall', 'kneepush', 'pushup', 'birddog', 'dip', 'superman', 'boxing', 'climber'],
     bau: ['bridge', 'deadbug', 'plank', 'kneeplank', 'legpress'],
-    nga: ['lunge', 'plank'],
+    nga: ['lunge', 'plank', 'stepup', 'highknee', 'climber', 's_quad'],
   };
   for (const [h, list] of Object.entries(bad))
     for (const pl of ['nha', 'gym']) {
@@ -165,4 +165,58 @@ test('mục tiêu gợi ý vừa sức và không thấp hơn mức khoẻ mạn
 test('người ăn ngoài vẫn có món mỗi bữa', () => {
   const a = app({ eat: 'ngoai', av: ['hs', 'heo'] });
   for (let i = 0; i < 20; i++) for (const s of ['b', 'l', 'd']) assert.ok(a.meal(a.add('2026-01-05', i), s).away);
+});
+
+test('mọi mã động tác trong lịch, thư viện và danh sách tránh đều tồn tại', () => {
+  const a = app();
+  for (const k of Object.values(a.GR).flatMap((g) => g[1])) assert.ok(a.X[k], k);
+  for (const k of [...a.GYM_ONLY, ...a.HARD, ...Object.values(a.BAN).flat()]) assert.ok(a.X[k] || ['push', 'core'].includes(k), k);
+  for (const k of Object.keys(a.X)) for (const t of [0, 0.5, 1]) assert.ok(!/NaN|undefined/.test(a.body(k, t)), k);
+});
+test('bài thay thế luôn an toàn và đổi được thật', () => {
+  const hs = ['goi', 'lung', 'vai', 'bau', 'nga'];
+  let n = 0;
+  for (let m = 0; m < 32; m++)
+    for (const pl of ['nha', 'gym'])
+      for (const lv of ['moi', 'quen']) {
+        const p = { hc: hs.filter((_, i) => m & (1 << i)), pl, lv, ok: true },
+          a = app(p);
+        for (let i = 0; i < 7; i++) {
+          const s = a.add('2026-01-05', i),
+            x = a.session(s);
+          for (const e of [...(x?.ex || []), ...a.cool(), ...a.warm()]) assert.ok(!a.banned().has(e.id), e.id);
+          for (const e of x?.ex || [])
+            for (const to of a.alts(s, e.id)) {
+              n++;
+              assert.ok(!a.banned().has(to) && (pl === 'gym' || !a.GYM_ONLY.includes(to)), `${e.id} -> ${to}`);
+              const y = app(p, { [s]: { xs: { [e.id]: to } } }).session(s);
+              assert.ok(y.ex.some((v) => v.id === to) && !y.ex.some((v) => v.id === e.id), `${e.id} -> ${to}`);
+            }
+        }
+      }
+  assert.ok(n > 500);
+});
+test('đổi bài rồi thêm bệnh nền thì bài bị cấm không còn được dùng', () => {
+  const a = app({ hc: ['goi'] }, { '2026-01-05': { xs: { bridge: 'squat' } } });
+  assert.ok(!a.session('2026-01-05').ex.some((e) => e.id === 'squat'));
+});
+test('mọi món có nguyên liệu hợp lệ, có hình và lượng calo hợp lý', () => {
+  for (const eat of ['nau', 'ngoai']) {
+    const a = app({ eat });
+    for (const [sl, list] of Object.entries(eat === 'nau' ? a.M : a.MO)) {
+      assert.equal(new Set(list.map((m) => m[0])).size, list.length);
+      for (const m of list) {
+        for (const [k, g] of m[1]) assert.ok(a.I[k] && g > 0 && (k === 'dau0' || a.LOOK[k] || ['bun', 'pho', 'mien'].includes(k)), `${m[0]} ${k}`);
+        const c = a.cook(m, sl),
+          aim = a.nutr().k * a.SL[sl][1];
+        assert.ok(!/NaN|undefined/.test(a.dish(c)), m[0]);
+        if (sl !== 's') assert.ok(Math.abs(c.kcal - aim) < aim * 0.3, `${m[0]} ${c.kcal} so với ${Math.round(aim)}`);
+      }
+    }
+  }
+});
+test('món ăn chay không có thịt cá', () => {
+  const a = app({ av: ['chay'] });
+  for (let i = 0; i < 40; i++)
+    for (const s of Object.keys(a.SL)) for (const [k] of a.meal(a.add('2026-01-05', i), s).it) assert.ok(!['loc', 'muc', 'uc', 'heo', 'bo', 'tom', 'thu', 'ngu', 'hoi'].includes(k));
 });

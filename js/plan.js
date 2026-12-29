@@ -79,16 +79,34 @@ function level(s) {
 }
 // Động tác cần tránh theo từng tình trạng.
 const BAN = {
-  goi: ['squat', 'lunge', 'legpress'],
-  lung: ['hinge', 'row', 'lunge', 'seatrow'],
-  vai: ['press', 'push', 'wall', 'chest', 'pulldown', 'core', 'birddog'],
-  bau: ['bridge', 'deadbug', 'core', 'legpress', 'lunge'],
-  gentle: ['lunge', 'core', 'birddog'],
+  goi: ['squat', 'lunge', 'legpress', 'wallsit', 'stepup', 'goblet', 'squatpress', 'donkey', 'legcurl', 'climber', 'highknee', 's_child', 's_quad'],
+  lung: ['hinge', 'row', 'lunge', 'seatrow', 'superman', 'crunch', 'squatpress', 'goblet', 'donkey', 'climber', 'sbridge', 's_fold'],
+  vai: ['press', 'push', 'wall', 'kneepush', 'pushup', 'chest', 'pulldown', 'core', 'kneeplank', 'plank', 'birddog', 'dip', 'squatpress', 'superman', 'climber', 'boxing', 'sitbox', 'shoulderm', 'donkey', 'armswing', 's_chest', 's_child'],
+  bau: ['bridge', 'sbridge', 'deadbug', 'core', 'kneeplank', 'plank', 'legpress', 'lunge', 'superman', 'crunch', 'climber', 'squatpress', 'highknee', 'wallsit', 'stepup', 's_knee', 's_fold', 's_quad'],
+  gentle: ['lunge', 'core', 'kneeplank', 'plank', 'pushup', 'birddog', 'wallsit', 'stepup', 'goblet', 'sbridge', 'donkey', 'superman', 'dip', 'squatpress', 'crunch', 'climber', 'boxing', 'highknee', 's_fold', 's_quad', 's_child'],
+};
+const banned = () => new Set(Object.keys(BAN).flatMap((k) => ((k === 'gentle' ? gentle() : has(k)) ? BAN[k] : [])));
+// Các bộ bài toàn thân, xoay vòng để không nhàm. Hai tuần đầu chỉ dùng bộ A và B cho dễ nhớ.
+const SETS = {
+  nha: [
+    ['squat', 'push', 'bridge', 'row', 'deadbug'],
+    ['hinge', 'lunge', 'press', 'birddog', 'core'],
+    ['wallsit', 'row', 'sbridge', 'dip', 'crunch'],
+    ['squatpress', 'donkey', 'curl', 'superman', 'climber'],
+  ],
+  gym: [
+    ['legpress', 'chest', 'pulldown', 'bridge', 'core'],
+    ['hinge', 'seatrow', 'press', 'lunge', 'deadbug'],
+    ['goblet', 'shoulderm', 'seatrow', 'legcurl', 'crunch'],
+    ['stepup', 'chest', 'pulldown', 'tricep', 'curl'],
+  ],
+  gnha: ['squat', 'row', 'bridge', 'curl', 'sitknee'],
+  ggym: ['legpress', 'seatrow', 'legcurl', 'curl', 'sitknee'],
 };
 function pickEx(L, min) {
-  const no = new Set(Object.keys(BAN).flatMap((k) => ((k === 'gentle' ? gentle() : has(k)) ? BAN[k] : [])));
+  const no = banned();
   const out = [...new Set(L)].filter((x) => !no.has(x));
-  for (const x of ['calf', 'deadbug', 'bridge', 'squat', 'birddog', 'march'])
+  for (const x of ['calf', 'deadbug', 'bridge', 'squat', 'birddog', 'curl', 'sitknee', 'sitbox', 'march'])
     if (out.length < min && !out.includes(x) && !no.has(x)) out.push(x);
   if (gentle()) out.push('balance');
   return out;
@@ -105,7 +123,61 @@ function session(s) {
     ex: (x.ex.length > 3 ? x.ex.slice(0, -1) : x.ex).map((e) => ({ ...e, sets: 1, ...(e.sec >= 600 ? { sec: 600 } : {}) })),
   };
 }
+// Áp dụng các bài người dùng đã đổi trong ngày, bỏ qua nếu hồ sơ mới không cho phép.
 function plan0(s) {
+  const x = plan1(s),
+    xs = day(s).xs;
+  if (!x || !xs || gated()) return x;
+  const no = banned(),
+    st = level(s),
+    used = new Set(x.ex.map((e) => e.id));
+  return {
+    ...x,
+    ex: x.ex.map((e) => {
+      const to = xs[e.id];
+      if (!to || no.has(to) || used.has(to)) return e;
+      used.add(to);
+      return { ...(e.sec >= 600 ? { ...e, id: to } : dose(to, st)), o: e.id };
+    }),
+  };
+}
+// Những bài cùng nhóm cơ có thể thay cho bài đang xếp.
+function alts(s, id) {
+  if (gated() || id === 'balance') return [];
+  const x = session(s),
+    e = x?.ex.find((v) => v.id === id),
+    from = e?.o || id,
+    here = new Set((x?.ex || []).map((v) => v.id)),
+    no = banned(),
+    easy = level(s) < 2;
+  if (e?.sec >= 600) return ['walk', 'bike'].filter((k) => k !== id && (k !== 'bike' || P.pl === 'gym'));
+  const g = groupOf(id),
+    near = { nguc: ['tay'], tay: ['nguc'], lung: ['tay'], chan: ['mong'], mong: ['chan'], bung: [], tim: ['bung'] }[g] || [],
+    ok = (k) =>
+      k === from ||
+      (!no.has(k) &&
+        !here.has(k) &&
+        k !== 'walk' &&
+        k !== 'bike' &&
+        k !== 'balance' &&
+        (P.pl === 'gym' || !GYM_ONLY.includes(k)) &&
+        (!(easy || gentle()) || !HARD.includes(k)));
+  const a = GR[g][1].filter((k) => k !== id && ok(k)),
+    b = near.flatMap((n) => GR[n][1]).filter((k) => k !== id && ok(k));
+  return [...new Set([...(e?.o ? [e.o] : []), ...a, ...(a.length < 3 ? b : [])])].slice(0, 6);
+}
+const warm = () => (gated() ? [{ id: 'march', sec: 180, sets: 1, wu: 1 }] : [{ id: 'march', sec: 120, sets: 1, wu: 1 }, ...(banned().has('armswing') ? [] : [{ id: 'armswing', sec: 60, sets: 1, wu: 1 }])]);
+// Giãn cơ cuối buổi, chọn tối đa 4 động tác hợp với hồ sơ.
+const cool = () =>
+  gated()
+    ? []
+    : GR.gian[1]
+        .filter((k) => !banned().has(k))
+        .slice(0, gentle() ? 3 : 4)
+        .concat('s_breath')
+        .filter((k, i, a) => a.indexOf(k) === i)
+        .map((id) => ({ id, sec: X[id].per ? 60 : 30, sets: 1, cd: 1 }));
+function plan1(s) {
   if (s < P.start) return null;
   const w = week(s),
     i = P.wd.indexOf(wdi(s)),
@@ -120,20 +192,16 @@ function plan0(s) {
       k: 'c',
       ex: [
         walk(Math.min(35, (gentle() ? 15 : 20) + 5 * Math.floor(step / 3))),
-        ...pickEx(['deadbug', 'birddog'], 2).map((id) => dose(id, step)),
+        ...pickEx(
+          step < 2 || !(w % 3) ? ['deadbug', 'birddog'] : gentle() ? ['sitbox', 'sitknee'] : w % 3 === 1 ? ['boxing', 'highknee', 'deadbug'] : ['crunch', 'superman'],
+          2,
+        ).map((id) => dose(id, step)),
       ],
     };
   const o = c > 3 ? i / 2 + w * Math.ceil(c / 2) : w * c + i,
-    B = o % 2,
-    L =
-      P.pl === 'gym'
-        ? B
-          ? ['hinge', 'seatrow', 'press', 'lunge', 'deadbug']
-          : ['legpress', 'chest', 'pulldown', 'bridge', 'core']
-        : B
-          ? ['hinge', 'lunge', 'press', 'birddog', 'core']
-          : ['squat', 'push', 'bridge', 'row', 'deadbug'];
-  return { n: B ? 'Toàn thân, buổi B' : 'Toàn thân, buổi A', k: 's', ex: pickEx(L, 4).map((x) => dose(x, step)) };
+    pool = gentle() ? [...SETS[P.pl].slice(0, 2), SETS['g' + P.pl]] : SETS[P.pl],
+    B = o % (step < 2 ? 2 : pool.length);
+  return { n: 'Toàn thân, buổi ' + 'ABCD'[B], k: 's', ex: pickEx(pool[B], 4).map((x) => dose(x, step)) };
 }
 function dose(id, step) {
   let s = step;
@@ -179,17 +247,22 @@ function tagsOut(m) {
     return !t || !a.includes(t);
   });
 }
+const isAway = (sl) => sl !== 's' && (P.eat === 'ngoai' || (P.eat === 'ca' && sl !== 'd'));
+const menu = (sl) => (isAway(sl) ? MO : M)[sl].filter(tagsOut);
+const base = (s) => diff('2026-01-01', s),
+  mod = (a, n) => ((a % n) + n) % n;
 function meal(s, sl) {
-  const away = sl !== 's' && (P.eat === 'ngoai' || (P.eat === 'ca' && sl !== 'd')),
-    list = (away ? MO : M)[sl].filter(tagsOut),
-    d = diff('2026-01-01', s),
-    off = (day(s).sw || {})[sl] || 0;
+  const list = menu(sl);
   if (!list.length) return null;
-  const m = list[(((d + off) % list.length) + list.length) % list.length],
+  return { ...cook(list[mod(base(s) + ((day(s).sw || {})[sl] || 0), list.length)], sl), many: list.length > 1 };
+}
+// Chỉnh khẩu phần của một món cho khớp mức ăn của người dùng.
+function cook(m, sl) {
+  const away = isAway(sl),
     { k, pro } = nutr(),
-    aim = k * SL[sl][1];
-  let it = m[1].map((x) => [...x]);
-  const pf = away ? 1 : clamp(pro / 100, 0.7, 1.5);
+    aim = k * SL[sl][1],
+    it = m[1].map((x) => [...x]),
+    pf = away ? 1 : clamp(pro / 100, 0.7, 1.5);
   if (sl !== 's')
     it.forEach((x) => {
       if (PRO.includes(x[0]) && x[0] !== 'trung') x[1] = Math.round((x[1] * pf) / 10) * 10;
@@ -208,12 +281,11 @@ function meal(s, sl) {
     it,
     kcal: Math.round(sum() / 5) * 5,
     pro: Math.round(it.reduce((a, [i, g]) => a + (I[i][2] * g) / 100, 0)),
-    many: list.length > 1,
   };
 }
 const amt = ([k, g]) =>
-  k === 'gao'
-    ? `cơm nấu từ ${g} g gạo (khoảng ${vn(Math.round((g / 60) * 2) / 2 || 0.5, 1)} bát)`
+  k === 'gao' || k === 'lut'
+    ? `cơm nấu từ ${g} g gạo${k === 'lut' ? ' lứt' : ''} (khoảng ${vn(Math.round((g / 60) * 2) / 2 || 0.5, 1)} bát)`
     : k === 'trung'
       ? `${g / 50} quả trứng gà`
       : k === 'dau0'
