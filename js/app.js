@@ -20,6 +20,29 @@ const ACT = {
     render();
   },
   play: startPlay,
+  stepb() {
+    draft = readForm();
+    stepF--;
+    render();
+    scrollTo(0, 0);
+  },
+  learn() {
+    setDay(today(), (d) => {
+      d.ls = 1;
+    });
+    render();
+  },
+  rd(v) {
+    setDay(today(), (d) => {
+      if (v) d.rd = v;
+      else delete d.rd;
+    });
+    if (v === 'dau' || !v) {
+      play = null;
+      go('hom-nay');
+    } else if (play) startPlay();
+    else render();
+  },
   quit() {
     play = null;
     render();
@@ -117,6 +140,7 @@ const ACT = {
     chat = [];
     draft = null;
     editing = false;
+    stepF = 0;
     render();
     scrollTo(0, 0);
   },
@@ -198,14 +222,14 @@ document.addEventListener('submit', (e) => {
   if (id === 'pf') submit();
   if (id === 'cf') ask($('#cq').value);
   if (id === 'qk') {
-    const a = $('#qkg').value.trim(),
+    const a = $('#qkg')?.value.trim() || '',
       k = num(a),
       r = $('#qst').value.replace(/\D/g, '');
     if (a && !okKg(k)) return toast('Cân nặng cần từ 30 đến 250 kg.');
     if (+r > 100000) return toast('Số bước chưa hợp lý, bạn xem lại nhé.');
     setDay(today(), (d) => {
       if (a) d.kg = k;
-      else delete d.kg;
+      else if ($('#qkg')) delete d.kg;
       if (r) d.st = +r;
       else delete d.st;
     });
@@ -233,7 +257,7 @@ document.addEventListener('submit', (e) => {
     addFood(n, k);
   }
 });
-const TABS = ['hom-nay', 'tap', 'an', 'tien-do', 'hoi-pt'],
+const TABS = ['ke-hoach', 'hom-nay', 'tap', 'an', 'tien-do', 'hoi-pt'],
   route = () => {
     const h = location.hash.slice(1);
     if (TABS.includes(h) && h !== tab) {

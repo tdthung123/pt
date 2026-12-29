@@ -10,6 +10,22 @@ let P = null,
   chatDraft = '';
 const LS = 'pt-giam-can-v1';
 let hold;
+// Câu hỏi sức khoẻ, dựa theo nhóm câu hỏi của phiếu PAR-Q+. Mục có số 1 cần bác sĩ đồng ý trước.
+const HC = [
+  ['ngat', 'Đau ngực, chóng mặt hoặc ngất trong 12 tháng qua', 1],
+  ['tim', 'Bệnh tim hoặc huyết áp cao', 1],
+  ['td', 'Tiểu đường', 1],
+  ['than', 'Bệnh thận hoặc gan', 1],
+  ['hen', 'Hen suyễn hoặc bệnh phổi', 1],
+  ['bau', 'Mang thai, cho con bú hoặc mới sinh', 1],
+  ['phau', 'Mới phẫu thuật hoặc chấn thương', 1],
+  ['khac', 'Bệnh mạn tính khác, hoặc đang uống thuốc bác sĩ kê', 1],
+  ['ed', 'Từng bị rối loạn ăn uống'],
+  ['nga', 'Hay mất thăng bằng hoặc từng bị ngã'],
+  ['goi', 'Đau gối'],
+  ['lung', 'Đau lưng'],
+  ['vai', 'Đau vai'],
+];
 const day = (s) => D[s] || {};
 // Mọi dữ liệu nằm trong localStorage của trình duyệt, không gửi đi đâu.
 function save() {
@@ -80,7 +96,11 @@ function clean(o) {
           ...q,
           wd: [...new Set(p.wd)].sort(),
           av: list(p.av, ['chay', 'heo', 'bo', 'hs', 'trung', 'sua', 'dn', 'lac']),
-          hc: list(p.hc, ['goi', 'lung', 'vai', 'tim', 'td', 'bau', 'ed']),
+          hc: list(
+            p.hc,
+            HC.map((x) => x[0]),
+          ),
+          eat: pick(p.eat, ['nau', 'ca', 'ngoai']) || 'nau',
           ok: p.ok === true,
         }
       : null,
@@ -92,6 +112,8 @@ function clean(o) {
         st: n(v?.st, 1, 100000),
         fb: pick(v?.fb, ['de', 'vua', 'nang']),
         ok: v?.ok ? 1 : undefined,
+        ls: v?.ls ? 1 : undefined,
+        rd: pick(v?.rd, ['tot', 'met', 'dau']),
         sets: map(v?.sets, ex, 0, 20),
         ld: map(v?.ld, ex, 0, 500),
         ate: map(v?.ate, slot, 0, 6000),

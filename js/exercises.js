@@ -510,6 +510,40 @@ const X = {
     ),
   },
 };
+X.march.s = 1;
+X.balance = {
+  n: 'Đứng một chân vịn ghế',
+  m: 'Thăng bằng',
+  s: 1,
+  per: 'mỗi bên',
+  pr: 'chair',
+  c: [
+    'Đứng cạnh ghế chắc chắn hoặc bồn rửa, một tay vịn nhẹ',
+    'Nhấc một chân lên khỏi sàn, mắt nhìn thẳng',
+    'Hết giờ thì đổi chân',
+  ],
+  e: 'Đứng xa chỗ vịn',
+  a: st({
+    L: [
+      [113, 150, 1],
+      [106, 150, 1],
+    ],
+    A: [
+      [72, 74, 1],
+      [118, 80, -1],
+    ],
+  }),
+  b: st({
+    L: [
+      [124, 130, 1],
+      [106, 150, 1],
+    ],
+    A: [
+      [72, 74, 1],
+      [118, 80, -1],
+    ],
+  }),
+};
 X.walk = {
   ...X.march,
   n: 'Đi bộ nhanh',
@@ -517,6 +551,13 @@ X.walk = {
   s: 1,
   c: ['Đi nhanh tới mức vẫn nói được câu ngắn nhưng không hát được', 'Ngoài trời, trên máy chạy bộ hoặc đi trong nhà đều được'],
   e: 'Đi quá nhanh ngay từ đầu',
+};
+X.easywalk = {
+  ...X.walk,
+  n: 'Đi bộ nhẹ',
+  m: 'Vận động nhẹ',
+  c: ['Đi thong thả, thở nhẹ, nói chuyện thoải mái như bình thường', 'Đi ở nơi bằng phẳng, tốt nhất có người đi cùng'],
+  e: 'Đi nhanh tới mức hụt hơi',
 };
 const LADDER = { push: ['wall', 'kneepush', 'pushup'], core: ['kneeplank', 'plank'] };
 const joint = (a, b, l1, l2, s) => {
@@ -543,7 +584,8 @@ function body(id, k) {
     t = (mix(a.t, b.t, k) * Math.PI) / 180;
   L = mix(a.L, b.L, k);
   const A = mix(a.A, b.A, k);
-  if (id === 'march' || id === 'walk') L = [mix(a.L[0], b.L[0], Math.min(1, 2 * k)), mix(a.L[1], b.L[1], Math.max(0, 2 * k - 1))];
+  if (id === 'march' || id === 'walk' || id === 'easywalk')
+    L = [mix(a.L[0], b.L[0], Math.min(1, 2 * k)), mix(a.L[1], b.L[1], Math.max(0, 2 * k - 1))];
   const u = [Math.cos(t), Math.sin(t)],
     s = [p[0] + u[0] * 46, p[1] + u[1] * 46],
     h = [s[0] + u[0] * 17 + (Math.abs(u[1]) > 0.5 ? 3 : 0), s[1] + u[1] * 17];
@@ -612,7 +654,7 @@ function tick(ms) {
         g = s.querySelector('.mv');
       if (g) {
         s.querySelector('g').style.display = 'none';
-        g.innerHTML = body(id, 0.5 - 0.5 * Math.cos(ms / (id === 'march' || id === 'walk' ? 260 : 620)));
+        g.innerHTML = body(id, 0.5 - 0.5 * Math.cos(ms / (id === 'march' || id === 'walk' || id === 'easywalk' ? 260 : 620)));
       }
     }
   requestAnimationFrame(tick);

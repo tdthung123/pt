@@ -14,7 +14,7 @@ function render() {
   }
   for (const n of document.querySelectorAll('nav a'))
     n.getAttribute('href') === '#' + tab ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current');
-  a.innerHTML = { 'hom-nay': vToday, tap: vTrain, an: vEat, 'tien-do': vProg, 'hoi-pt': vChat }[tab]();
+  a.innerHTML = { 'hom-nay': vToday, tap: vTrain, an: vEat, 'tien-do': vProg, 'hoi-pt': vChat, 'ke-hoach': vPlan }[tab]();
   scrollTo(0, y);
   if (tab === 'tien-do') draw();
 }
@@ -32,88 +32,91 @@ const opt = (n, o, v, t = 'radio') =>
         }>${l}</label>`,
     )
     .join('')}</div>`;
+const FS = ['Cơ thể', 'Sức khoẻ', 'Tập luyện', 'Ăn uống'];
+let stepF = 0;
 function vForm() {
-  const f = draft || P || { wd: [0, 2, 4], pl: 'nha', lv: 'moi', pace: 400, job: 1.2, av: [], hc: [] };
-  const n = (id, l, ph, u) =>
-    `<label class="f" for="${id}">${l}<input id="${id}" name="${id}" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${esc(f[id] ?? '')}"></label>`;
-  return `<div class="blue hero"><div class="w"><div class="tx"><h1>${P ? 'Hồ sơ của bạn' : 'Bạn muốn giảm cân, để PT lo phần còn lại'}</h1><p>${P ? 'Sửa thông tin, lịch tập và thực đơn sẽ tự tính lại. Nhật ký cũ vẫn giữ nguyên.' : 'Trả lời vài câu dưới đây, mất khoảng 2 phút. Bạn sẽ có ngay lịch tập từng ngày, thực đơn món Việt và mục tiêu calo của riêng mình.'}</p></div>${fig('squat', 1)}</div></div>
-<div class="w sec"><form id="pf" novalidate>
-<fieldset><legend>Cơ thể</legend><div class="g3">${n('cm', 'Chiều cao (cm)', 'vd 165')}${n('kg', 'Cân nặng hiện tại (kg)', 'vd 72')}${n('goal', 'Mục tiêu (kg)', 'vd 64')}${n('age', 'Tuổi', 'vd 28')}</div>
+  const f = draft || P || { wd: [0, 2, 4], pl: 'nha', lv: 'moi', pace: 250, job: 1.2, av: [], hc: [], eat: 'nau' },
+    all = !!P,
+    n = (id, l, ph) =>
+      `<label class="f" for="${id}">${l}<input id="${id}" name="${id}" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${esc(f[id] ?? '')}"></label>`,
+    fs = (i, html) => `<fieldset ${all || i === stepF ? '' : 'hidden'}><legend>${FS[i]}</legend>${html}</fieldset>`;
+  const body = [
+    `<div class="g3">${n('cm', 'Chiều cao (cm)', 'vd 165')}${n('kg', 'Cân nặng hiện tại (kg)', 'vd 72')}${n('age', 'Tuổi', 'vd 28')}</div>
 <p class="soft">Giới tính sinh học, dùng cho công thức tính calo</p>${opt(
-    'sex',
-    [
-      ['nam', 'Nam'],
-      ['nu', 'Nữ'],
-    ],
-    f.sex,
-  )}
+      'sex',
+      [
+        ['nam', 'Nam'],
+        ['nu', 'Nữ'],
+      ],
+      f.sex,
+    )}
 <label class="f" for="job">Công việc hằng ngày<select id="job" name="job">${[
-    [1.2, 'Ngồi nhiều, văn phòng hoặc học tập'],
-    [1.375, 'Đi lại vừa phải'],
-    [1.55, 'Đứng hoặc vận động nhiều'],
-  ]
-    .map(([k, l]) => `<option value="${k}" ${+f.job === k ? 'selected' : ''}>${l}</option>`)
-    .join('')}</select></label></fieldset>
-<fieldset><legend>Tập luyện</legend>${opt(
-    'pl',
-    [
-      ['nha', 'Tập ở nhà'],
-      ['gym', 'Tập ở phòng gym'],
-    ],
-    f.pl,
-  )}${opt(
-    'lv',
-    [
-      ['moi', 'Mới bắt đầu'],
-      ['quen', 'Đã tập đều vài tháng'],
-    ],
-    f.lv,
-  )}<p class="soft">Ngày tập trong tuần, chọn từ 2 đến 5 ngày</p>${opt(
-    'wd',
-    WD.map((w, i) => [i, w]),
-    f.wd,
-    'checkbox',
-  )}</fieldset>
-<fieldset><legend>Ăn uống</legend><p class="soft">Tốc độ giảm</p>${opt(
-    'pace',
-    [
-      [250, 'Nhẹ nhàng, dễ duy trì'],
-      [400, 'Vừa phải'],
-      [550, 'Nhanh hơn, cần kỷ luật'],
-    ],
-    f.pace,
-  )}<p class="soft">Bạn không ăn được hoặc bị dị ứng gì?</p>${opt(
-    'av',
-    [
-      ['chay', 'Ăn chay'],
-      ['heo', 'Thịt heo'],
-      ['bo', 'Thịt bò'],
-      ['hs', 'Hải sản'],
-      ['trung', 'Trứng'],
-      ['sua', 'Sữa'],
-      ['dn', 'Đậu nành'],
-      ['lac', 'Đậu phộng'],
-    ],
-    f.av,
-    'checkbox',
-  )}</fieldset>
-<fieldset><legend>Sức khoẻ</legend><p class="soft">Chọn những gì đúng với bạn, bỏ trống nếu không có</p>${opt(
-    'hc',
-    [
-      ['goi', 'Đau gối'],
-      ['lung', 'Đau lưng'],
-      ['vai', 'Đau vai'],
-      ['tim', 'Tim mạch, huyết áp, hay đau ngực hoặc ngất'],
-      ['td', 'Tiểu đường đang dùng thuốc'],
-      ['bau', 'Mang thai hoặc mới sinh'],
-      ['ed', 'Từng bị rối loạn ăn uống'],
-    ],
-    f.hc,
-    'checkbox',
-  )}
-<div id="okb" class="chips" hidden><label><input type="checkbox" id="ok" name="ok" ${f.ok ? 'checked' : ''}>Bác sĩ đã đồng ý cho tôi tập và ăn theo kế hoạch</label></div></fieldset>
-<p class="err" id="ferr" role="alert"></p><div class="row"><button class="pri">${P ? 'Lưu và tính lại' : 'Tạo kế hoạch của tôi'}</button>${P ? '<button type="button" data-a="cancel">Huỷ</button>' : ''}</div>
-<p class="soft">Web đưa ra hướng dẫn chung cho người khoẻ mạnh, không thay thế bác sĩ. Dữ liệu của bạn chỉ nằm trong trình duyệt này và không được gửi đi đâu.</p></form>${vData()}</div>`;
+      [1.2, 'Ngồi nhiều, văn phòng hoặc học tập'],
+      [1.375, 'Đi lại vừa phải'],
+      [1.55, 'Đứng hoặc vận động nhiều'],
+    ]
+      .map(([k, l]) => `<option value="${k}" ${+f.job === k ? 'selected' : ''}>${l}</option>`)
+      .join('')}</select></label>
+<div class="g3">${n('goal', 'Cân nặng mục tiêu (kg)', 'để trống cũng được')}</div><p class="soft">Chưa biết nên đặt bao nhiêu? Cứ để trống, PT sẽ chọn một chặng đầu vừa sức cho bạn.</p>`,
+    `<p class="soft">Chọn những gì đúng với bạn. Không có gì thì bấm tiếp.</p>${opt('hc', HC, f.hc, 'checkbox')}
+<div id="okb" class="note warn" hidden><p>Bạn nên hỏi bác sĩ trước khi đổi cách ăn và tập. Trong lúc chờ, PT chỉ xếp đi bộ nhẹ và giữ mức ăn ổn định.</p><label class="row"><input type="checkbox" id="ok" name="ok" ${f.ok ? 'checked' : ''}><span style="flex:1">Bác sĩ đã đồng ý cho tôi tập và ăn theo kế hoạch</span></label></div>`,
+    `<p class="soft">Bạn tập ở đâu? Ở nhà chỉ cần một cái ghế và hai chai nước.</p>${opt(
+      'pl',
+      [
+        ['nha', 'Tập ở nhà'],
+        ['gym', 'Tập ở phòng gym'],
+      ],
+      f.pl,
+    )}<p class="soft">Kinh nghiệm</p>${opt(
+      'lv',
+      [
+        ['moi', 'Chưa từng tập hoặc đã bỏ lâu'],
+        ['quen', 'Đã tập đều vài tháng'],
+      ],
+      f.lv,
+    )}<p class="soft">Ngày tập trong tuần. Người mới nên chọn 2 hoặc 3 ngày cách nhau.</p>${opt(
+      'wd',
+      WD.map((w, i) => [i, w]),
+      f.wd,
+      'checkbox',
+    )}`,
+    `<p class="soft">Bạn thường ăn thế nào?</p>${opt(
+      'eat',
+      [
+        ['nau', 'Tự nấu hoặc ăn cơm nhà'],
+        ['ca', 'Sáng trưa ăn ngoài, tối ăn nhà'],
+        ['ngoai', 'Gần như luôn ăn ngoài'],
+      ],
+      f.eat || 'nau',
+    )}<p class="soft">Bạn không ăn được hoặc bị dị ứng gì?</p>${opt(
+      'av',
+      [
+        ['chay', 'Ăn chay'],
+        ['heo', 'Thịt heo'],
+        ['bo', 'Thịt bò'],
+        ['hs', 'Hải sản'],
+        ['trung', 'Trứng'],
+        ['sua', 'Sữa'],
+        ['dn', 'Đậu nành'],
+        ['lac', 'Đậu phộng'],
+      ],
+      f.av,
+      'checkbox',
+    )}<p class="soft">Tốc độ giảm. Người mới nên bắt đầu nhẹ nhàng.</p>${opt(
+      'pace',
+      [
+        [250, 'Nhẹ nhàng, dễ duy trì'],
+        [400, 'Vừa phải'],
+        [550, 'Nhanh hơn, cần kỷ luật'],
+      ],
+      f.pace,
+    )}`,
+  ];
+  return `<div class="blue hero"><div class="w"><div class="tx"><h1>${all ? 'Hồ sơ của bạn' : stepF ? 'Để PT hiểu bạn hơn' : 'Muốn giảm cân mà chưa biết bắt đầu từ đâu?'}</h1><p>${all ? 'Sửa thông tin, lịch tập và thực đơn sẽ tự tính lại. Nhật ký cũ vẫn giữ nguyên.' : stepF ? 'Câu trả lời giúp PT chọn đúng bài tập, món ăn và tránh những gì không hợp với bạn.' : 'Trả lời 4 nhóm câu hỏi ngắn. PT sẽ xếp cho bạn tập gì, ăn gì và học gì mỗi ngày, rồi tự điều chỉnh theo bạn.'}</p></div>${all || !stepF ? fig('squat', 1) : ''}</div></div>
+<div class="w sec"><form id="pf" novalidate>${all ? '' : `<div class="stk" style="gap:8px"><p class="soft">Bước ${stepF + 1} trên ${FS.length}</p><div class="bar"><i style="width:${((stepF + 1) / FS.length) * 100}%"></i></div></div>`}
+${body.map((h, i) => fs(i, h)).join('')}
+<p class="err" id="ferr" role="alert"></p><div class="row">${!all && stepF ? '<button type="button" data-a="stepb">Quay lại</button>' : ''}<button class="pri">${all ? 'Lưu và tính lại' : stepF < FS.length - 1 ? 'Tiếp tục' : 'Tạo kế hoạch của tôi'}</button>${all ? '<button type="button" data-a="cancel">Huỷ</button>' : ''}</div>
+<p class="soft">Web đưa ra hướng dẫn chung, không thay thế bác sĩ. Dữ liệu của bạn chỉ nằm trong trình duyệt này và không được gửi đi đâu.</p></form>${all || !stepF ? vData() : ''}</div>`;
 }
 function vData() {
   return `<div class="stk" style="margin-top:36px"><h2>Sao lưu dữ liệu</h2><p class="soft">${P ? 'Xoá dữ liệu trình duyệt hoặc đổi máy sẽ mất nhật ký. Thỉnh thoảng hãy tải một bản sao lưu về.' : 'Bạn đã dùng trang này ở máy khác? Hãy mở tệp sao lưu để tiếp tục.'}</p><div class="row">${P ? '<button data-a="backup">Tải bản sao lưu</button>' : ''}<label class="btn" for="rf">Mở tệp sao lưu<input id="rf" type="file" accept="application/json,.json" class="vh"></label>${P ? `<button class="txt err" data-a="wipe">${wipeAsk ? 'Bấm lần nữa để xoá hết' : 'Xoá toàn bộ dữ liệu'}</button>` : ''}</div></div>`;
@@ -134,54 +137,106 @@ function readForm() {
     av: f.getAll('av'),
     hc: f.getAll('hc'),
     ok: !!g('ok'),
+    eat: g('eat'),
   };
 }
 function condOk() {
   const b = $('#okb');
-  if (b) b.hidden = !['tim', 'td', 'bau'].some((k) => $('#hc-' + k).checked);
+  if (b) b.hidden = !HC.some((x) => x[2] && $('#hc-' + x[0]).checked);
+}
+function check(f, i) {
+  if (i === 0) {
+    if (!(f.cm >= 120 && f.cm <= 220)) return ['cm', 'Chiều cao cần từ 120 đến 220 cm.'];
+    if (!(f.kg >= 30 && f.kg <= 250)) return ['kg', 'Cân nặng cần từ 30 đến 250 kg.'];
+    if (!(f.age >= 13 && f.age <= 90)) return ['age', 'Tuổi cần từ 13 đến 90.'];
+    if (!f.sex) return ['sex-nam', 'Hãy chọn giới tính để tính calo.'];
+    if (!(f.goal >= 30 && f.goal <= f.kg))
+      return ['goal', 'Cân nặng mục tiêu cần nhỏ hơn hoặc bằng cân nặng hiện tại, hoặc để trống.'];
+    if (bmi(f.goal, f.cm) < 18.5 && f.goal < f.kg)
+      return [
+        'goal',
+        `Mục tiêu này thấp hơn mức khoẻ mạnh. Với chiều cao của bạn, hãy đặt từ ${vn(Math.ceil(18.5 * (f.cm / 100) ** 2 * 10) / 10, 1)} kg trở lên.`,
+      ];
+  }
+  if (i === 2 && (f.wd.length < 2 || f.wd.length > 5)) return ['wd-0', 'Hãy chọn từ 2 đến 5 ngày tập.'];
 }
 function submit() {
-  const f = readForm();
+  const raw = readForm(),
+    f = { ...raw };
   for (const k of ['cm', 'kg', 'goal', 'age']) f[k] = num(f[k]);
-  const e = !(f.cm >= 120 && f.cm <= 220)
-    ? ['cm', 'Chiều cao cần từ 120 đến 220 cm.']
-    : !(f.kg >= 30 && f.kg <= 250)
-      ? ['kg', 'Cân nặng cần từ 30 đến 250 kg.']
-      : !(f.age >= 13 && f.age <= 90)
-        ? ['age', 'Tuổi cần từ 13 đến 90.']
-        : !f.sex
-          ? ['sex-nam', 'Hãy chọn giới tính để tính calo.']
-          : !(f.goal >= 30 && f.goal <= f.kg)
-            ? ['goal', 'Cân nặng mục tiêu cần nhỏ hơn hoặc bằng cân nặng hiện tại.']
-            : bmi(f.goal, f.cm) < 18.5 && f.goal < f.kg
-              ? [
-                  'goal',
-                  `Mục tiêu này thấp hơn mức khoẻ mạnh. Với chiều cao của bạn, hãy đặt từ ${vn(Math.ceil(18.5 * (f.cm / 100) ** 2 * 10) / 10, 1)} kg trở lên.`,
-                ]
-              : f.wd.length < 2 || f.wd.length > 5
-                ? ['wd-0', 'Hãy chọn từ 2 đến 5 ngày tập.']
-                : null;
-  if (e) {
-    $('#ferr').textContent = e[1];
-    $('#' + e[0]).focus();
+  // Đang sửa hồ sơ mà cân nặng đã xuống dưới mục tiêu cũ thì vẫn cho lưu mục tiêu cũ.
+  const auto = !String(raw.goal).trim(),
+    keep = P && f.goal === P.goal && f.goal > f.kg;
+  if (auto) f.goal = suggest(f.kg, f.cm, f.age);
+  const at = P ? [0, 1, 2, 3] : [stepF];
+  for (const i of at) {
+    const e = check(keep ? { ...f, goal: f.kg } : f, i);
+    if (e) {
+      $('#ferr').textContent = e[1];
+      $('#' + e[0]).focus();
+      return;
+    }
+  }
+  if (!P && stepF < FS.length - 1) {
+    draft = raw;
+    stepF++;
+    render();
+    scrollTo(0, 0);
     return;
   }
   const old = P,
-    t = today();
-  P = { ...f, start: old?.start || t, kg0: old?.kg0 || f.kg, kadj: old?.kadj || 0 };
-  if (!old || old.kg !== f.kg)
+    t = today(),
+    fresh = !old || (f.goal !== old.goal && curKg() <= old.goal);
+  P = { ...f, start: old?.start || t, kg0: fresh ? f.kg : old.kg0, kadj: fresh ? 0 : old.kadj || 0 };
+  if (!old || curKg() !== f.kg)
     setDay(t, (d) => {
       d.kg = f.kg;
     });
   save();
   draft = null;
   editing = false;
-  tab = 'hom-nay';
-  if (location.hash) history.replaceState(null, '', '#hom-nay');
+  stepF = 0;
+  sel = t;
+  tab = old ? 'hom-nay' : 'ke-hoach';
+  history.replaceState(null, '', '#' + tab);
   render();
   scrollTo(0, 0);
 }
 
+function vPlan() {
+  const n = nutr(),
+    k = curKg(),
+    left = k - P.goal,
+    first = [0, 1, 2, 3, 4, 5, 6].map((i) => add(today(), i)).find((s) => session(s)),
+    x = first && session(first),
+    wk = n.def && left > 0 ? Math.ceil((left * 7700) / n.def / 7) : 0,
+    notes = [];
+  if (gated())
+    notes.push(
+      'Hãy mang danh sách bài tập và thực đơn này đi hỏi bác sĩ. Khi bác sĩ đồng ý, vào Hồ sơ đánh dấu để mở kế hoạch đầy đủ.',
+    );
+  if (has('td'))
+    notes.push(
+      'Nếu bạn dùng thuốc hạ đường huyết hoặc insulin, ăn ít đi hoặc tập nhiều hơn có thể làm tụt đường huyết. Hãy hỏi bác sĩ về liều thuốc và luôn mang theo đồ ngọt.',
+    );
+  if (has('than'))
+    notes.push('Bệnh thận cần lượng đạm riêng cho từng người. Hãy theo mức bác sĩ dặn, không theo thực đơn trên web.');
+  if (P.age >= 65)
+    notes.push(
+      'Bạn từ 65 tuổi, PT chọn động tác chậm, có chỗ vịn, thêm bài thăng bằng và chỉ giảm cân nhẹ để giữ cơ. Nếu lâu rồi chưa tập, hãy hỏi bác sĩ trước.',
+    );
+  else if (bmi(k, P.cm) >= 35)
+    notes.push(
+      'PT chọn động tác ít dồn lực lên khớp và tăng chậm. Với mức cân nặng này, có bác sĩ đồng hành sẽ an toàn và hiệu quả hơn.',
+    );
+  else if (has('nga')) notes.push('PT chọn động tác có chỗ vịn và thêm bài thăng bằng. Hãy tập cạnh ghế chắc hoặc tường.');
+  return `<div class="blue"><div class="w sec stk"><h1>Kế hoạch của bạn</h1><p style="max-width:60ch">${n.h || `Chặng đầu: từ ${vn(k, 1)} kg xuống ${vn(P.goal, 1)} kg${wk ? `, ước tính khoảng ${wk} tuần` : ''}. Đi chậm mà đều sẽ dễ giữ hơn giảm nhanh rồi tăng lại.`}</p><div class="row"><button class="go" data-a="tab" data-v="hom-nay">Xem việc hôm nay</button></div></div></div>
+<div class="w sec two">${notes.map((t) => `<div class="note warn" style="grid-column:1/-1"><p>${t}</p></div>`).join('')}
+<div class="stk"><h2>Tập</h2><p>${gated() ? `Đi bộ nhẹ vào ${P.wd.map((i) => WDL[i].toLowerCase()).join(', ')}, tới mức vẫn nói chuyện thoải mái.` : `${P.wd.length} buổi mỗi tuần: ${P.wd.map((i) => WDL[i].toLowerCase()).join(', ')}. ${x ? `Buổi đầu khoảng ${mins(x)} phút` : ''}, có hình và đồng hồ hướng dẫn từng bước.`}</p><p>${gated() ? 'Chuẩn bị giày đế bằng, nước uống và mang theo điện thoại.' : P.pl === 'gym' ? 'Chuẩn bị giày đế bằng, khăn và nước. Ngày đầu có thể nhờ nhân viên phòng tập chỉ cách chỉnh máy.' : 'Chuẩn bị một cái ghế chắc, hai chai nước đầy và một khoảng trống bằng tấm thảm.'}</p></div>
+<div class="stk"><h2>Ăn</h2><p>${noK() ? 'Ăn đủ ba bữa và một bữa phụ, mỗi bữa có đạm, rau và tinh bột. Web không hiện số calo.' : `Khoảng ${vn(n.k)} kcal mỗi ngày. Web đã chọn sẵn món cho bạn, không thích thì đổi.`}</p><p>${P.eat === 'nau' || !P.eat ? 'Danh sách đi chợ 3 ngày nằm ở cuối mục Ăn.' : 'Mỗi món ăn ngoài đều có lời dặn khi gọi món.'}</p></div>
+<div class="stk"><h2>Tuần đầu tiên</h2><ol style="padding-left:20px;display:grid;gap:8px"><li>Mỗi ngày mở web, đọc một bài học ngắn.</li><li>Tập đúng lịch, thà nhẹ mà đủ buổi.</li><li>Đánh dấu bữa đã ăn, không cần hoàn hảo.</li>${noK() ? '' : '<li>Cân 2 đến 3 buổi sáng trong tuần.</li>'}</ol></div>
+<div class="stk"><h2>PT sẽ tự điều chỉnh</h2><p>Trước buổi tập, PT hỏi bạn thấy thế nào để giảm nhẹ nếu cần. Sau buổi tập, độ khó đổi theo phản hồi. ${noK() ? '' : 'Khoảng 2 tuần sau, mức ăn được xem lại theo cân nặng thật.'}</p><button style="justify-self:start" data-a="edit">Sửa hồ sơ</button></div></div>`;
+}
 function vToday() {
   const s = today(),
     x = session(s),
@@ -190,8 +245,8 @@ function vToday() {
     e = eaten(s),
     nx = [1, 2, 3, 4, 5, 6, 7].map((i) => add(s, i)).find((k) => session(k)),
     k = curKg();
-  return `<div class="blue hero"><div class="w"><div class="tx"><p>${WDL[wdi(s)]}, ${dm(s)}. Tuần ${week(s) + 1}</p><h1>${x ? (done(s) ? 'Bạn đã tập xong hôm nay' : `Hôm nay tập ${mins(x)} phút`) : 'Hôm nay nghỉ tập, đi bộ nhẹ'}</h1><p>${x ? `${x.n}: ${x.ex.map((e) => X[e.id].n.toLowerCase()).join(', ')}.` : `Cơ bắp cần ngày nghỉ để hồi phục. Buổi tập kế tiếp là ${WDL[wdi(nx)].toLowerCase()}, ${dm(nx)}.`}</p>${x ? `<div class="row"><button class="go" data-a="play">${done(s) ? 'Tập lại' : Object.keys(d.sets || {}).length ? 'Tập tiếp' : 'Bắt đầu tập'}</button><button class="ghost" data-a="tab" data-v="tap">Xem động tác</button></div>` : ''}</div>${fig(x ? x.ex[0].id : 'walk', 1)}</div></div>
-<div class="w sec two"><div class="stk"><h2>Ăn hôm nay</h2>${n.h ? `<div class="note warn">${n.h}</div>` : ''}${noK() ? '' : `<div class="row sp"><span class="num">${vn(e)} kcal</span><span class="soft">trên ${vn(n.k)} kcal</span></div><div class="bar"><i style="width:${Math.min(100, (e / n.k) * 100)}%"></i></div><p class="soft">${e > n.k * 1.1 ? 'Hôm nay ăn dư một chút. Không cần nhịn bù, ngày mai quay lại nhịp cũ là được.' : `Mục tiêu đạm khoảng ${n.pro} g.`}</p>`}
+  return `<div class="blue hero"><div class="w"><div class="tx"><p>${WDL[wdi(s)]}, ${dm(s)}. Tuần ${week(s) + 1}</p><h1>${x ? (done(s) ? 'Bạn đã tập xong hôm nay' : `Hôm nay tập ${mins(x)} phút`) : d.rd === 'dau' ? 'Hôm nay nghỉ để hồi phục' : 'Hôm nay nghỉ tập, đi bộ nhẹ'}</h1><p>${d.rd === 'dau' ? 'Uống đủ nước, ăn đủ bữa, ngủ sớm. Nếu đau nhiều, sốt cao hoặc không đỡ sau vài ngày, hãy đi khám.' : x ? `${x.n}: ${x.ex.map((e) => X[e.id].n.toLowerCase()).join(', ')}.` : `Cơ bắp cần ngày nghỉ để hồi phục.${nx ? ` Buổi tập kế tiếp là ${WDL[wdi(nx)].toLowerCase()}, ${dm(nx)}.` : ''}`}</p>${d.rd === 'dau' ? '<button class="ghost" data-a="rd" data-v="">Tôi thấy ổn hơn rồi</button>' : ''}${x ? `<div class="row"><button class="go" data-a="play">${done(s) ? 'Tập lại' : Object.keys(d.sets || {}).length ? 'Tập tiếp' : 'Bắt đầu tập'}</button><button class="ghost" data-a="tab" data-v="tap">Xem động tác</button></div>` : ''}</div>${fig(x ? x.ex[0].id : 'walk', 1)}</div></div>
+${vCoach(s)}<div class="w sec two"><div class="stk"><h2>Ăn hôm nay</h2>${n.h ? `<div class="note warn">${n.h}</div>` : ''}${noK() ? '' : `<div class="row sp"><span class="num">${vn(e)} kcal</span><span class="soft">trên ${vn(n.k)} kcal</span></div><div class="bar"><i style="width:${Math.min(100, (e / n.k) * 100)}%"></i></div><p class="soft">${e > n.k * 1.1 ? 'Hôm nay ăn dư một chút. Không cần nhịn bù, ngày mai quay lại nhịp cũ là được.' : `Mục tiêu đạm khoảng ${n.pro} g.`}</p>`}
 <div>${Object.keys(SL)
     .map((k) => {
       const m = meal(s, k),
@@ -201,9 +256,37 @@ function vToday() {
         : '';
     })
     .join('')}</div><button class="txt" style="justify-self:start" data-a="tab" data-v="an">Xem cách nấu và đổi món</button></div>
-<div class="stk"><h2>Ghi nhanh</h2><form id="qk" style="gap:14px"><div class="row" style="flex-wrap:nowrap;align-items:end"><label class="f" for="qkg" style="flex:1">Cân nặng sáng nay (kg)<input id="qkg" inputmode="decimal" autocomplete="off" placeholder="gần nhất ${vn(k, 1)}" value="${d.kg ? String(d.kg).replace('.', ',') : ''}"></label></div><label class="f" for="qst">Số bước chân, mục tiêu ${vn(steps(s))}<input id="qst" inputmode="numeric" autocomplete="off" placeholder="xem trên điện thoại" value="${d.st || ''}"></label><button class="pri" style="justify-self:start">Lưu</button></form>
+<div class="stk"><h2>Ghi nhanh</h2><form id="qk" style="gap:14px">${noK() ? '' : `<label class="f" for="qkg">Cân nặng sáng nay (kg)<input id="qkg" inputmode="decimal" autocomplete="off" placeholder="gần nhất ${vn(k, 1)}" value="${d.kg ? String(d.kg).replace('.', ',') : ''}"></label>`}<label class="f" for="qst">Số bước chân, mục tiêu ${vn(steps(s))}<input id="qst" inputmode="numeric" autocomplete="off" placeholder="xem trên điện thoại" value="${d.st || ''}"></label><button class="pri" style="justify-self:start">Lưu</button></form>
 ${d.st ? `<div class="bar"><i style="width:${Math.min(100, (d.st / steps(s)) * 100)}%"></i></div><p class="soft">${d.st >= steps(s) ? 'Đủ bước cho hôm nay.' : `Còn ${vn(steps(s) - d.st)} bước, khoảng ${Math.ceil((steps(s) - d.st) / 100)} phút đi bộ.`}</p>` : ''}
-<div class="note"><h3>Lời nhắc của PT</h3><p>${TIPS[diff('2026-01-01', s) % TIPS.length]}</p></div><button class="mset" data-a="edit">Sửa hồ sơ</button></div></div>`;
+<button class="mset" data-a="edit">Sửa hồ sơ</button></div></div>`;
+}
+// Thẻ trò chuyện của PT: chào lại, nhìn lại tuần, bài học trong ngày.
+function vCoach(s) {
+  const L = lessons(),
+    i = learned(s),
+    l = L[i],
+    ok = day(s).ls,
+    last = Object.keys(D)
+      .filter((k) => k < s && Object.keys(D[k]).length)
+      .sort()
+      .pop(),
+    gap = last ? diff(last, s) : 0,
+    w = wdi(s) < 2 && s > add(P.start, 5) ? weekly(add(monday(s), -7)) : null,
+    out = [];
+  if (gap >= 4)
+    out.push(
+      `<h2>Mừng bạn quay lại</h2><p>Bạn vắng ${gap} ngày, chuyện đó bình thường. Không cần tập bù hay nhịn bù. ${gap >= 14 ? 'PT đã cho các buổi tới nhẹ lại để cơ thể làm quen.' : 'Hôm nay chỉ cần làm một việc nhỏ: đi bộ 10 phút hoặc ăn thêm một phần rau.'}</p>`,
+    );
+  else if (w && w.n > 2)
+    out.push(
+      `<h2>Nhìn lại tuần trước</h2><p>Bạn tập ${w.did}/${w.plan} buổi${w.avg ? `, trung bình ${vn(w.avg)} bước mỗi ngày` : ''}. ${w.f}</p>`,
+    );
+  out.push(
+    l
+      ? `<p class="soft">Bài học ${i + 1} trên ${L.length}</p><h2>${l[0]}</h2><p>${l[1]}</p><p><b>Việc nhỏ hôm nay:</b> ${l[2]}</p>${ok ? '<p class="soft">Đã học xong. Bài tiếp theo mở vào ngày mai.</p>' : '<button class="pri" data-a="learn">Tôi hiểu rồi</button>'}`
+      : `<h2>Lời nhắc của PT</h2><p>${TIPS[diff('2026-01-01', s) % TIPS.length]}</p>`,
+  );
+  return `<div style="background:var(--pan)"><div class="w sec ${out.length > 1 ? 'two' : ''}">${out.map((h) => `<div class="stk" style="max-width:68ch;justify-items:start">${h}</div>`).join('')}</div></div>`;
 }
 const TIPS = [
   'Ăn rau trước, đạm sau, cơm cuối cùng. Bạn sẽ no sớm hơn mà không cần nhịn.',
@@ -261,7 +344,11 @@ function startPlay() {
 function lastLoad(id) {
   for (const k of Object.keys(D).sort().reverse()) if (k < today() && D[k].ld?.[id]) return D[k].ld[id];
 }
+function vReady() {
+  return `<div class="blue play"><div class="w">${fig('march', 1)}<div class="stk"><h1>Hôm nay bạn thấy thế nào?</h1><p>Trả lời thật để PT chỉnh buổi tập cho đúng sức.</p><div class="stk" style="justify-items:start"><button class="go" data-a="rd" data-v="tot">Khoẻ, tập bình thường</button><button class="go" data-a="rd" data-v="met">Hơi mệt hoặc thiếu ngủ, tập bản nhẹ</button><button class="go" data-a="rd" data-v="dau">Đang ốm, sốt hoặc đau nhói, nghỉ hôm nay</button></div><p>Nếu bạn đang đau ngực, khó thở hoặc choáng váng, đừng tập. Không đỡ trong vài phút thì gọi 115.</p><button class="ghost" style="justify-self:start" data-a="quit">Để sau</button></div></div></div>`;
+}
 function vPlay() {
+  if (!day(today()).rd) return vReady();
   const L = plist();
   if (play.i >= L.length)
     return `<div class="blue play"><div class="w">${fig('press', 1)}<div class="stk"><h1>Xong buổi tập</h1><p>Thả lỏng 3 phút: cúi người chạm mũi chân, kéo gót ra sau, dang tay mở ngực. Mỗi động tác giữ 30 giây.</p><h3>Buổi này với bạn thế nào?</h3><div class="row"><button class="go" data-a="fb" data-v="de">Dễ</button><button class="go" data-a="fb" data-v="vua">Vừa sức</button><button class="go" data-a="fb" data-v="nang">Nặng quá</button></div><button class="ghost" style="justify-self:start" data-a="prev">Quay lại</button></div></div></div>`;
@@ -329,12 +416,13 @@ function vEat() {
   const tot = ms.reduce((a, m) => a + (m?.kcal || 0), 0),
     pr = ms.reduce((a, m) => a + (m?.pro || 0), 0),
     b = {};
-  for (let i = 0; i < 3; i++) for (const k of K) for (const [x, g] of meal(add(s, i), k)?.it || []) b[x] = (b[x] || 0) + g;
+  for (let i = 0; i < 3; i++)
+    for (const k of K) for (const [x, g] of ((m) => (m && !m.away ? m.it : []))(meal(add(s, i), k))) b[x] = (b[x] || 0) + g;
   return `<div class="w sec stk"><h1>${noK() ? 'Ăn gì hôm nay' : `Hôm nay ăn khoảng ${vn(n.k)} kcal`}</h1><p>${n.h || `Cơ thể bạn tiêu khoảng ${vn(Math.round(n.tdee / 10) * 10)} kcal mỗi ngày. Ăn ít hơn khoảng ${vn(Math.round(n.def / 10) * 10)} kcal để giảm đều mà không kiệt sức.`}</p>${noK() ? '' : `<p class="soft">Thực đơn dưới đây có khoảng ${vn(tot)} kcal và ${pr} g đạm. Mục tiêu đạm là ${n.pro} g${pr < n.pro * 0.85 ? ', bạn có thể thêm một phần thịt nạc, cá, trứng hoặc đậu phụ và bớt cơm' : ''}.</p>`}
 <div class="two" style="gap:0 40px">${K.map((k, i) => {
     const m = ms[i];
     return m
-      ? `<div class="li"><div class="row sp"><h2>${SL[k][0]}</h2>${m.many ? `<button data-a="swap" data-v="${k}">Đổi món</button>` : ''}</div><h3>${m.n}${noK() ? '' : `, ${vn(m.kcal)} kcal`}</h3><p>${m.it.map(amt).join(', ')}.</p><p class="soft">${m.how}</p></div>`
+      ? `<div class="li"><div class="row sp"><h2>${SL[k][0]}</h2>${m.many ? `<button data-a="swap" data-v="${k}">Đổi món</button>` : ''}</div><h3>${m.n}${noK() ? '' : `, ${vn(m.kcal)} kcal`}</h3><p>${(m.away ? 'Phần nên ăn: ' : '') + m.it.map(amt).join(', ')}.</p><p class="soft">${m.how}</p></div>`
       : `<div class="li"><h2>${SL[k][0]}</h2><p>Chưa có món hợp với phần bạn kiêng. Hãy hỏi PT để có gợi ý riêng.</p></div>`;
   }).join('')}</div>
 <p class="soft">Khối lượng là phần ăn được, cân lúc còn sống (khoai cân lúc chín). Số liệu là ước tính, có thể lệch 10 đến 20%.</p></div>
@@ -345,7 +433,7 @@ ${
 <div class="stk"><h2>Món khác</h2><form id="fx" style="gap:12px"><label class="f" for="fn">Tên món<input id="fn" maxlength="120" autocomplete="off" placeholder="vd cơm tấm sườn bì"></label><label class="f" for="fk">Calo<input id="fk" inputmode="numeric" autocomplete="off" placeholder="xem trên bao bì hoặc tra cứu"></label><div class="row"><button class="pri">Thêm</button></div><p class="soft" id="fm" role="status"></p></form>
 ${(d.ex || []).map((x, i) => `<div class="row sp"><span>${esc(x.n)}, ${vn(x.k)} kcal</span><button class="txt" data-a="rmx" data-v="${i}">Xoá</button></div>`).join('')}<p><b>Đã ăn hôm nay: ${vn(eaten(s))} trên ${vn(n.k)} kcal</b></p></div></div></div>`
 }
-<div class="w sec stk"><div class="row sp"><h2>Đi chợ cho 3 ngày</h2><button data-a="copy">Chép danh sách</button></div><p id="shop">${Object.entries(
+<div class="w sec stk"><div class="row sp"><h2>${P.eat === 'ngoai' ? 'Đồ ăn phụ mua sẵn cho 3 ngày' : 'Đi chợ cho 3 ngày'}</h2><button data-a="copy">Chép danh sách</button></div><p id="shop">${Object.entries(
     b,
   )
     .sort((a, c) => c[1] - a[1])
@@ -376,6 +464,10 @@ function review() {
   return [`Bạn đang giảm khoảng ${a} kg mỗi tuần. Tốc độ này ổn, cứ giữ nguyên.`];
 }
 function vProg() {
+  if (noK()) {
+    const w = weekly(monday(today()));
+    return `<div class="w sec stk"><h1>Tuần này của bạn</h1>${w.plan ? `<p><span class="num">${w.did}/${w.plan}</span> buổi tập đã xong</p>` : ''}<p>Web không theo dõi cân nặng và calo cho bạn. Thay vào đó hãy để ý giấc ngủ, sức bền và tâm trạng. Nếu chuyện ăn uống hoặc cân nặng làm bạn căng thẳng, hãy nói với chuyên gia hoặc người bạn tin tưởng.</p></div>`;
+  }
   const w = weights(),
     k = curKg(),
     n = nutr(),
@@ -391,7 +483,7 @@ function vProg() {
   return `<div class="w sec stk"><h1>${lost > 0.05 ? `Bạn đã giảm ${vn(lost, 1)} kg` : 'Theo dõi cân nặng'}</h1><p>${left > 0 ? `Hiện tại ${vn(k, 1)} kg, còn ${vn(left, 1)} kg tới mục tiêu ${vn(P.goal, 1)} kg.${wk ? ` Theo mức ăn này, ước tính khoảng ${wk} tuần, thực tế thường chậm dần về sau.` : ''}` : `Hiện tại ${vn(k, 1)} kg.`}</p>
 <div class="cw" id="cw"><svg id="ch" role="img" aria-label="Biểu đồ cân nặng theo ngày"></svg><div class="tip" id="tip" hidden></div></div>
 <div class="two"><div class="stk"><h2>Nhận xét của PT</h2><p>${r[0]}</p>${r[1] ? `<button class="pri" style="justify-self:start" data-a="kadj" data-v="${r[1]}">${r[2]}</button>` : ''}<p class="soft">Mức giảm an toàn thường là khoảng 0,5 đến 1 kg mỗi tuần, theo <a href="https://www.cdc.gov/healthy-weight-growth/losing-weight">CDC</a>.</p></div>
-<div class="stk"><h2>Tuần này</h2><p><span class="num">${dn}/${pl}</span> buổi tập đã xong</p><div class="bar"><i style="width:${pl ? Math.min(100, (dn / pl) * 100) : 0}%"></i></div><p>BMI ${vn(b, 1)}. <span class="soft">Với người châu Á, từ 18,5 đến dưới 23 là mức khoẻ mạnh.</span></p></div></div>
+<div class="stk"><h2>Tuần này</h2><p><span class="num">${dn}/${pl}</span> buổi tập đã xong</p><div class="bar"><i style="width:${pl ? Math.min(100, (dn / pl) * 100) : 0}%"></i></div><p>BMI ${vn(b, 1)}. <span class="soft">Với người châu Á, từ 18,5 đến dưới 23 là mức khoẻ mạnh.</span></p><p><b>Tập trung tuần này:</b> ${weekly(add(m, -7)).n > 2 ? weekly(add(m, -7)).f : 'Làm quen với lịch tập và đọc bài học mỗi ngày.'}</p><button style="justify-self:start" data-a="tab" data-v="ke-hoach">Xem lại kế hoạch</button></div></div>
 <h2>Ghi cân nặng</h2><form id="wf" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));align-items:end;gap:12px;max-width:560px"><label class="f" for="wd8">Ngày<input id="wd8" type="date" max="${today()}" value="${today()}"></label><label class="f" for="wkg">Cân nặng (kg)<input id="wkg" inputmode="decimal" autocomplete="off" placeholder="vd ${vn(k, 1)}"></label><button class="pri">Lưu</button></form>
 <details><summary>Các lần cân (${w.length})</summary>${w
     .slice()

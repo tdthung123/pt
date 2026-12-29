@@ -330,3 +330,178 @@ const OUT = [
   ['Coca, 1 lon 330 ml', 139],
   ['Bánh mì không, 1 ổ 80 g', 200],
 ];
+// Bữa ăn ngoài quán: khẩu phần là phần nên ăn, không phải phần quán đưa ra.
+const MO = {
+  b: [
+    [
+      'Phở bò nạc',
+      [
+        ['pho', 150],
+        ['bo', 80],
+        ['dau0', 5],
+      ],
+      'Gọi thịt nạc, thêm giá và rau, xin ít nước béo, chừa lại nước dùng.',
+    ],
+    [
+      'Bánh mì trứng',
+      [
+        ['bmi', 80],
+        ['trung', 100],
+        ['dl', 50],
+        ['dau0', 8],
+      ],
+      'Dặn không bơ, không pa tê, thêm dưa leo và rau.',
+    ],
+    [
+      'Khoai lang và trứng luộc',
+      [
+        ['khoai', 180],
+        ['trung', 100],
+      ],
+      'Dễ mua ở hàng khoai hoặc cửa hàng tiện lợi.',
+    ],
+    [
+      'Bún gà',
+      [
+        ['bun', 170],
+        ['uc', 80],
+        ['cai', 60],
+        ['dau0', 4],
+      ],
+      'Bỏ da gà, xin thêm rau, chừa lại nước dùng.',
+    ],
+    [
+      'Bánh mì đậu phụ',
+      [
+        ['bmi', 80],
+        ['dau', 110],
+        ['ca', 50],
+        ['dau0', 8],
+      ],
+      'Dặn ít sốt, thêm rau.',
+    ],
+  ],
+  l: [
+    [
+      'Cơm gà luộc hoặc nướng',
+      [
+        ['gao', 65],
+        ['uc', 120],
+        ['raum', 150],
+        ['dau0', 8],
+      ],
+      'Bỏ da, gọi hai phần rau, dặn không chan nước thịt.',
+    ],
+    [
+      'Cơm cá kho và rau luộc',
+      [
+        ['gao', 65],
+        ['thu', 100],
+        ['bc', 150],
+        ['dau0', 6],
+      ],
+      'Chọn khúc cá nạc, gạt bớt nước kho vì mặn.',
+    ],
+    [
+      'Cơm thịt nạc và canh rau',
+      [
+        ['gao', 65],
+        ['heo', 100],
+        ['cai', 150],
+        ['dau0', 10],
+      ],
+      'Chọn thịt nạc luộc hoặc kho, tránh thịt chiên xù và ba chỉ.',
+    ],
+    [
+      'Cơm bò xào rau',
+      [
+        ['gao', 60],
+        ['bo', 100],
+        ['slo', 130],
+        ['dau0', 12],
+      ],
+      'Xin ít dầu, gắp phần cái và để lại nước xào.',
+    ],
+    [
+      'Cơm trứng và rau luộc',
+      [
+        ['gao', 65],
+        ['trung', 100],
+        ['raum', 180],
+        ['dau0', 8],
+      ],
+      'Ưu tiên trứng luộc nếu quán có.',
+    ],
+    [
+      'Cơm chay đậu phụ, rau luộc',
+      [
+        ['gao', 60],
+        ['dau', 200],
+        ['cai', 180],
+        ['dau0', 8],
+      ],
+      'Chọn đậu kho hoặc sốt cà, bớt đồ chay chiên và chả giả mặn.',
+    ],
+  ],
+  d: [
+    [
+      'Bún thịt nạc nướng nhiều rau',
+      [
+        ['bun', 160],
+        ['heo', 100],
+        ['dl', 120],
+        ['dau0', 7],
+      ],
+      'Bỏ chả giò và mỡ hành, chan ít nước mắm.',
+    ],
+    [
+      'Phở gà bỏ da',
+      [
+        ['pho', 140],
+        ['uc', 90],
+        ['cai', 60],
+        ['dau0', 5],
+      ],
+      'Thêm giá, bỏ quẩy, chừa lại nước dùng.',
+    ],
+    [
+      'Miến gà',
+      [
+        ['mien', 50],
+        ['uc', 100],
+        ['cai', 80],
+        ['dau0', 5],
+      ],
+      'Xin thêm rau, bỏ da gà.',
+    ],
+    [
+      'Gỏi cuốn tôm, 4 cuốn',
+      [
+        ['bun', 130],
+        ['tom', 130],
+        ['cai', 80],
+      ],
+      'Chấm nước mắm chua ngọt thay cho tương đậu phộng.',
+    ],
+    [
+      'Cơm cá và canh rau',
+      [
+        ['gao', 55],
+        ['ngu', 120],
+        ['cai', 180],
+        ['dau0', 7],
+      ],
+      'Ăn canh và rau trước, cơm khoảng một bát vơi.',
+    ],
+    [
+      'Bún đậu phụ, rau sống',
+      [
+        ['bun', 160],
+        ['dau', 170],
+        ['dl', 150],
+        ['dau0', 10],
+      ],
+      'Xin đậu luộc hoặc chiên sơ, thật nhiều rau.',
+    ],
+  ],
+};

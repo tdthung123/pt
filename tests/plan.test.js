@@ -39,7 +39,7 @@ function app(profile = {}, days = {}) {
     ...profile,
   };
   return vm.runInContext(
-    `${src};P=${JSON.stringify(p)};D=${JSON.stringify(days)};({nutr,session,meal,clean,reply,add,X,SL})`,
+    `${src};P=${JSON.stringify(p)};D=${JSON.stringify(days)};({nutr,session,meal,clean,reply,add,X,SL,suggest,weekly,HC,dtext,mins,bmi,P,D})`,
     ctx,
   );
 }
@@ -67,18 +67,20 @@ test('chưa có ý kiến bác sĩ thì chỉ đi bộ', () => {
         .session('2026-01-05')
         .ex.map((e) => e.id),
     ),
-    ['walk'],
+    ['easywalk'],
   );
 });
 test('lịch tập tránh động tác gây đau', () => {
   const bad = {
     goi: ['squat', 'lunge', 'legpress'],
     lung: ['hinge', 'row', 'lunge', 'seatrow'],
-    vai: ['press', 'chest', 'pulldown', 'kneepush', 'pushup'],
+    vai: ['press', 'chest', 'pulldown', 'wall', 'kneepush', 'pushup', 'birddog'],
+    bau: ['bridge', 'deadbug', 'plank', 'kneeplank', 'legpress'],
+    nga: ['lunge', 'plank'],
   };
   for (const [h, list] of Object.entries(bad))
     for (const pl of ['nha', 'gym']) {
-      const a = app({ hc: [h], pl });
+      const a = app({ hc: [h], pl, ok: true });
       for (let i = 0; i < 84; i++)
         for (const e of a.session(a.add('2026-01-05', i))?.ex || []) assert.ok(!list.includes(e.id), `${h} ${pl} ${e.id}`);
     }
@@ -112,4 +114,55 @@ test('mọi câu hỏi gợi ý đều có trả lời', () => {
 test('tệp sao lưu bị sửa không đưa được mã lạ vào', () => {
   const o = json(app().clean({ P: { cm: '<img>' }, D: { '2026-01-05': { kg: '<b>', st: 900 }, __x: { kg: 60 } }, chat: 'x' }));
   assert.deepEqual(o, { P: null, D: { '2026-01-05': { st: 900 } }, chat: [] });
+});
+
+test('mọi tổ hợp tình trạng đều có buổi tập đủ bài và hợp lệ', () => {
+  const hs = ['goi', 'lung', 'vai', 'bau', 'nga'];
+  for (let m = 0; m < 32; m++)
+    for (const pl of ['nha', 'gym'])
+      for (const wd of [
+        [0, 3],
+        [0, 1, 2, 3, 4],
+      ]) {
+        const a = app({ hc: hs.filter((_, i) => m & (1 << i)), pl, wd, ok: true });
+        for (let i = 0; i < 28; i++) {
+          const x = a.session(a.add('2026-01-05', i));
+          if (!x) continue;
+          assert.ok(x.ex.length >= 2, `${m} ${pl}`);
+          for (const e of x.ex) assert.ok(a.X[e.id] && (e.reps > 0 || e.sec > 0), e.id);
+        }
+      }
+});
+test('người lớn tuổi giảm nhẹ hơn và có bài thăng bằng', () => {
+  const o = app({ age: 70, pace: 550 });
+  assert.ok(o.nutr().def <= 256);
+  assert.ok(o.session('2026-01-05').ex.some((e) => e.id === 'balance'));
+});
+test('bệnh nền cần bác sĩ đồng ý thì chưa mở kế hoạch', () => {
+  for (const [k, , g] of app().HC) if (g) assert.equal(app({ hc: [k] }).session('2026-01-05').k, 'w', k);
+});
+test('ngày mệt tập nhẹ, ngày ốm nghỉ', () => {
+  const full = app().session('2026-01-05'),
+    low = app({}, { '2026-01-05': { rd: 'met' } }).session('2026-01-05');
+  assert.ok(low.ex.length < full.ex.length && low.ex.every((e) => e.sets === 1));
+  assert.equal(app({}, { '2026-01-05': { rd: 'dau' } }).session('2026-01-05'), null);
+});
+test('bỏ buổi thì độ khó không tăng', () => {
+  const D = {};
+  for (let i = 0; i < 60; i++)
+    D['2026-' + (i < 31 ? '01-' + String(i + 1).padStart(2, '0') : '02-' + String(Math.min(28, i - 30)).padStart(2, '0'))] = {
+      fb: 'vua',
+    };
+  const reps = (a) => a.session('2026-03-02').ex[0].reps;
+  assert.ok(reps(app({ start: '2026-01-01' }, D)) > reps(app({ start: '2026-01-01' })));
+});
+test('mục tiêu gợi ý vừa sức và không thấp hơn mức khoẻ mạnh', () => {
+  const { suggest, bmi } = app();
+  assert.equal(suggest(100, 170, 30), 92);
+  assert.equal(suggest(55, 170, 30), 55);
+  for (let kg = 45; kg < 150; kg += 5) assert.ok(suggest(kg, 165, 30) === kg || bmi(suggest(kg, 165, 30), 165) > 22);
+});
+test('người ăn ngoài vẫn có món mỗi bữa', () => {
+  const a = app({ eat: 'ngoai', av: ['hs', 'heo'] });
+  for (let i = 0; i < 20; i++) for (const s of ['b', 'l', 'd']) assert.ok(a.meal(a.add('2026-01-05', i), s).away);
 });

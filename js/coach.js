@@ -176,21 +176,23 @@ function copyq() {
 function vChat() {
   return `<div class="w sec stk" style="max-width:820px"><h1>Hỏi PT</h1><p>PT trả lời các câu hỏi thường gặp theo hướng dẫn soạn sẵn, dựa trên hồ sơ của bạn. Phần này không phải AI và không thay thế bác sĩ.</p>
 <div class="chat" id="cl" aria-live="polite">${chat.map((m) => `<div class="msg ${m.r === 'u' ? 'me' : 'pt'}">${esc(m.t)}</div>`).join('')}</div><div class="row">${ASK.map((x) => `<button data-a="ask">${x}</button>`).join('')}</div>
-<form id="cf" style="gap:10px"><label class="f" for="cq">Câu hỏi của bạn<textarea id="cq" rows="2" maxlength="1500">${esc(chatDraft)}</textarea></label><div class="row"><button class="pri">Gửi</button><button type="button" data-a="copyq">Chép câu hỏi cho AI</button>${chat.length ? '<button type="button" class="txt" data-a="clr">Xoá cuộc trò chuyện</button>' : ''}</div><p class="soft">Bản chép có tuổi, cân nặng và tình trạng sức khoẻ của bạn. Chỉ dán vào nơi bạn tin tưởng.</p></form></div>`;
+<form id="cf" style="gap:10px"><label class="f" for="cq">Câu hỏi của bạn<textarea id="cq" rows="2" maxlength="1500">${esc(chatDraft)}</textarea></label><div class="row"><button class="pri">Gửi</button><button type="button" data-a="copyq">Chép câu hỏi cho AI</button>${chat.length ? '<button type="button" class="txt" data-a="clr">Xoá cuộc trò chuyện</button>' : ''}</div><p class="soft">Bản chép có tuổi, cân nặng và tình trạng sức khoẻ của bạn. Chỉ dán vào nơi bạn tin tưởng.</p></form>${
+    learned(add(today(), 1))
+      ? `<h2>Các bài đã học</h2><div>${lessons()
+          .slice(0, learned(add(today(), 1)))
+          .map(
+            (l) =>
+              `<details style="border-top:1px solid var(--line)"><summary>${l[0]}</summary><p style="padding-bottom:12px">${l[1]}</p></details>`,
+          )
+          .join('')}</div>`
+      : ''
+  }</div>`;
 }
 function ctx() {
   const s = today(),
     n = nutr(),
     x = session(s),
-    hcn = {
-      goi: 'đau gối',
-      lung: 'đau lưng',
-      vai: 'đau vai',
-      tim: 'tim mạch/huyết áp',
-      td: 'tiểu đường dùng thuốc',
-      bau: 'mang thai/mới sinh',
-      ed: 'từng rối loạn ăn uống',
-    };
+    hcn = Object.fromEntries(HC);
   return `Bạn là huấn luyện viên cá nhân (PT) giảm cân, trả lời bằng tiếng Việt đời thường, thân thiện, ngắn gọn (dưới 150 từ), cụ thể, làm được ngay. Không dùng markdown, không emoji. Không bao giờ khuyên nhịn ăn kéo dài, thuốc giảm cân, ăn dưới ${n.floor} kcal, hay giảm quá 1 kg mỗi tuần. Nếu có đau ngực, ngất, khó thở: bảo dừng tập và gọi 115. Nếu có dấu hiệu bệnh lý hoặc rối loạn ăn uống: nhẹ nhàng khuyên gặp bác sĩ, không đưa số calo.
 Hồ sơ: ${P.sex}, ${P.age} tuổi, cao ${P.cm} cm, nặng ${curKg()} kg, mục tiêu ${P.goal} kg, tập ${P.pl === 'gym' ? 'phòng gym' : 'ở nhà'}, ${P.lv === 'moi' ? 'mới bắt đầu' : 'đã quen tập'}, sức khoẻ: ${(P.hc || []).map((k) => hcn[k]).join(', ') || 'không ghi gì'}${gated() ? ' (chưa có ý kiến bác sĩ, chỉ gợi ý đi bộ nhẹ)' : ''}, kiêng: ${(P.av || []).join(', ') || 'không'} (hs = hải sản, dn = đậu nành, lac = đậu phộng).
 ${n.h ? 'Lưu ý: ' + n.h + ' Không khuyên cắt calo.' : `Mục tiêu ${n.k} kcal, ${n.pro} g đạm mỗi ngày.`} Hôm nay ${WDL[wdi(s)]} ${dm(s)}, tuần ${week(s) + 1}. Buổi tập: ${x ? x.n + ' (' + x.ex.map((e) => X[e.id].n + ' ' + dtext(e)).join('; ') + ')' + (done(s) ? ', đã xong' : ', chưa xong') : 'ngày nghỉ'}. ${noK() ? '' : `Đã ăn ${eaten(s)} kcal.`} Thực đơn: ${Object.keys(
