@@ -1,0 +1,10 @@
+{
+  "name": "pt-giam-can",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web huấn luyện viên giảm cân bằng tiếng Việt",
+  "scripts": {
+    "start": "npx http-server -c-1 -p 8080 .",
+    "test": "node --test"
+  }
+}
