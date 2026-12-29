@@ -20,6 +20,16 @@ const I = {
   sc: ['sữa chua không đường', 61, 3.3, 'sua'],
   nanh: ['sữa đậu nành ít đường', 40, 3.1, 'dn'],
   lac: ['đậu phộng rang', 573, 27.5, 'lac'],
+  loc: ['cá lóc', 97, 18.2, 'hs'],
+  muc: ['mực tươi', 73, 16.3, 'hs'],
+  lut: ['cơm gạo lứt', 345, 7.5],
+  bap: ['bắp nếp luộc', 167, 4],
+  dden: ['đậu đen khô', 325, 24.2],
+  muop: ['mướp', 17, 0.9],
+  ngot: ['rau ngót', 35, 5.3],
+  mong: ['rau mồng tơi', 14, 2],
+  dua: ['dứa', 38, 0.8],
+  hau: ['dưa hấu', 16, 1.2],
   raum: ['rau muống', 25, 3],
   cai: ['cải xanh', 16, 1.7],
   slo: ['súp lơ xanh', 26, 3],
@@ -37,8 +47,8 @@ const I = {
   du: ['đu đủ chín', 35, 1],
   buoi: ['bưởi', 30, 0.2],
 };
-const MEAT = ['uc', 'heo', 'bo', 'thu', 'ngu', 'hoi', 'tom'],
-  STAR = ['gao', 'bun', 'pho', 'bmi', 'yen', 'khoai', 'mien'],
+const MEAT = ['uc', 'heo', 'bo', 'thu', 'ngu', 'hoi', 'tom', 'loc', 'muc'],
+  STAR = ['gao', 'lut', 'bap', 'bun', 'pho', 'bmi', 'yen', 'khoai', 'mien'],
   PRO = [...MEAT, 'dau', 'trung'];
 const M = {
   b: [
@@ -106,6 +116,41 @@ const M = {
         ['dau0', 3],
       ],
       'Áp chảo đậu phụ vàng hai mặt, kẹp cùng cà chua.',
+    ],
+    [
+      'Phở gà xé rau thơm',
+      [['pho', 150], ['uc', 90], ['cai', 80]],
+      'Luộc ức gà rồi xé, chan nước luộc đã nêm nhạt, thêm rau thơm.',
+    ],
+    [
+      'Bắp nếp và trứng luộc',
+      [['bap', 130], ['trung', 100], ['dl', 100]],
+      'Luộc bắp và trứng chung một nồi khoảng 15 phút.',
+    ],
+    [
+      'Bánh mì cá ngừ dưa chuột',
+      [['bmi', 70], ['ngu', 90], ['dl', 100], ['ca', 50]],
+      'Cá ngừ hấp chín, dằm với chanh và tiêu, kẹp cùng rau.',
+    ],
+    [
+      'Cháo yến mạch thịt nạc',
+      [['yen', 50], ['heo', 60], ['crot', 60], ['cai', 50]],
+      'Nấu thịt băm với cà rốt cho chín kỹ, thêm yến mạch 3 phút cuối.',
+    ],
+    [
+      'Sữa chua yến mạch dứa',
+      [['yen', 45], ['sc', 200], ['dua', 120]],
+      'Trộn sữa chua với yến mạch, để tủ lạnh qua đêm, thêm dứa khi ăn.',
+    ],
+    [
+      'Bún mọc nấm',
+      [['bun', 160], ['heo', 80], ['nam', 80], ['cai', 60]],
+      'Viên thịt nạc băm, thả vào nước dùng nấm tới khi chín kỹ.',
+    ],
+    [
+      'Khoai lang và sữa đậu nành',
+      [['khoai', 200], ['nanh', 300], ['oi', 100]],
+      'Hấp khoai, dùng sữa đậu nành ít đường hoặc không đường.',
     ],
   ],
   l: [
@@ -183,6 +228,46 @@ const M = {
         ['dau0', 5],
       ],
       'Kho nhạt với tiêu, thêm nấm cho đậm vị.',
+    ],
+    [
+      'Cơm gạo lứt cá lóc kho, mồng tơi',
+      [['lut', 65], ['loc', 140], ['mong', 200], ['dau0', 5]],
+      'Kho cá nhạt với tiêu và gừng, mồng tơi nấu canh.',
+    ],
+    [
+      'Cơm mực xào dứa cà chua',
+      [['gao', 65], ['muc', 170], ['dua', 80], ['ca', 100], ['dl', 80], ['dau0', 7]],
+      'Xào mực lửa lớn đến khi chín, thêm dứa và cà chua.',
+    ],
+    [
+      'Cơm gà kho gừng, rau ngót',
+      [['gao', 65], ['uc', 140], ['ngot', 150], ['dau0', 5]],
+      'Kho gà với gừng và ít nước mắm, rau ngót nấu canh.',
+    ],
+    [
+      'Bún cá lóc cà chua',
+      [['bun', 180], ['loc', 140], ['ca', 120], ['cai', 100], ['dau0', 4]],
+      'Nấu cá với cà chua và nghệ, thêm nhiều rau.',
+    ],
+    [
+      'Cơm thịt nạc luộc, canh mướp',
+      [['gao', 65], ['heo', 120], ['muop', 200], ['mong', 80], ['dau0', 4]],
+      'Luộc thịt chín kỹ, dùng nước luộc nấu canh mướp.',
+    ],
+    [
+      'Cơm tôm và bí đỏ xào',
+      [['gao', 55], ['tom', 150], ['bdo', 200], ['dau0', 7]],
+      'Áp chảo tôm, xào bí đỏ với tỏi tới khi mềm.',
+    ],
+    [
+      'Cơm đậu đen, đậu phụ, cải luộc',
+      [['gao', 40], ['dden', 30], ['dau', 170], ['cai', 200], ['dau0', 5]],
+      'Ngâm đậu đen qua đêm, luộc mềm rồi nấu chung với gạo.',
+    ],
+    [
+      'Bún bò rau củ',
+      [['bun', 180], ['bo', 120], ['crot', 60], ['bc', 120], ['cai', 60]],
+      'Nấu nước dùng với củ, cho thịt bò thái mỏng vào nấu chín.',
     ],
   ],
   d: [
@@ -272,6 +357,41 @@ const M = {
       ],
       'Áp chảo đậu phụ thay vì chiên ngập dầu.',
     ],
+    [
+      'Canh chua cá lóc, cơm',
+      [['gao', 55], ['loc', 130], ['dua', 80], ['ca', 100], ['mong', 80], ['dau0', 3]],
+      'Nấu cà chua và dứa trước, thả cá vào sau, nêm nhạt.',
+    ],
+    [
+      'Cơm mực hấp gừng, súp lơ',
+      [['gao', 55], ['muc', 180], ['slo', 200], ['dau0', 5]],
+      'Hấp mực với gừng khoảng 7 phút, ăn kèm súp lơ luộc.',
+    ],
+    [
+      'Cơm gà xào nấm cà rốt',
+      [['gao', 50], ['uc', 130], ['nam', 120], ['crot', 80], ['dau0', 6]],
+      'Xào gà chín trước, thêm nấm và cà rốt.',
+    ],
+    [
+      'Phở bò nhiều rau',
+      [['pho', 160], ['bo', 100], ['cai', 120], ['nam', 60]],
+      'Nước dùng trong, vớt mỡ, thêm giá và rau thơm.',
+    ],
+    [
+      'Miến mực rau cải',
+      [['mien', 45], ['muc', 160], ['cai', 150], ['crot', 50], ['dau0', 4]],
+      'Nấu mực với cà rốt, cho miến và rau vào cuối.',
+    ],
+    [
+      'Cơm đậu phụ nhồi nấm, canh mướp',
+      [['gao', 50], ['dau', 200], ['nam', 100], ['muop', 200], ['dau0', 5]],
+      'Nhồi nấm băm vào đậu phụ rồi hấp, nấu canh mướp ăn kèm.',
+    ],
+    [
+      'Khoai lang, ức gà, salad',
+      [['khoai', 180], ['uc', 130], ['dl', 120], ['ca', 80], ['dau0', 5]],
+      'Áp chảo gà, trộn salad với chanh và một thìa dầu.',
+    ],
   ],
   s: [
     [
@@ -315,10 +435,39 @@ const M = {
       'Ăn cả múi cam thay vì ép nước.',
     ],
     ['Khoai lang nhỏ', [['khoai', 110]], 'Luộc hoặc hấp, không chiên.'],
+    [
+      'Dưa hấu và sữa chua',
+      [['hau', 250], ['sc', 100]],
+      'Cắt sẵn dưa hấu để tủ lạnh cho tiện.',
+    ],
+    [
+      'Dứa và sữa đậu nành',
+      [['dua', 150], ['nanh', 200]],
+      'Ăn dứa tươi, không chấm đường.',
+    ],
+    [
+      'Nửa trái bắp nếp',
+      [['bap', 85]],
+      'Luộc, không phết bơ hay mỡ hành.',
+    ],
+    [
+      'Dưa chuột và trứng luộc',
+      [['dl', 200], ['trung', 50]],
+      'Hợp những lúc thèm nhai.',
+    ],
   ],
 };
 const SL = { b: ['Bữa sáng', 0.25], l: ['Bữa trưa', 0.35], d: ['Bữa tối', 0.3], s: ['Bữa phụ', 0.1] };
 const OUT = [
+  ['Cơm tấm bì chả, 1 phần', 600],
+  ['Cơm sườn nướng, 1 phần', 411],
+  ['Cơm thịt kho tàu, 1 phần', 650],
+  ['Bánh mì chả lụa, 1 ổ', 400],
+  ['Bánh bao, 1 cái', 328],
+  ['Bún riêu, 1 tô', 490],
+  ['Hủ tiếu mì, 1 tô', 410],
+  ['Hủ tiếu xào, 1 phần', 646],
+  ['Cháo lòng, 1 tô', 412],
   ['Phở bò, 1 tô', 400],
   ['Phở gà, 1 tô', 475],
   ['Bún bò Huế, 1 tô', 465],
@@ -379,6 +528,21 @@ const MO = {
         ['dau0', 8],
       ],
       'Dặn ít sốt, thêm rau.',
+    ],
+    [
+      'Hủ tiếu thịt nạc',
+      [['pho', 150], ['heo', 80], ['cai', 60], ['dau0', 5]],
+      'Xin thịt nạc, bỏ tóp mỡ, thêm giá và rau.',
+    ],
+    [
+      'Bắp nếp và sữa đậu nành',
+      [['bap', 140], ['nanh', 300]],
+      'Không phết mỡ hành, chọn sữa ít đường.',
+    ],
+    [
+      'Miến gà buổi sáng',
+      [['mien', 45], ['uc', 80], ['cai', 60], ['dau0', 4]],
+      'Bỏ da gà, xin thêm rau, chừa lại nước dùng.',
     ],
   ],
   l: [
@@ -442,6 +606,21 @@ const MO = {
       ],
       'Chọn đậu kho hoặc sốt cà, bớt đồ chay chiên và chả giả mặn.',
     ],
+    [
+      'Bún cá',
+      [['bun', 170], ['loc', 110], ['cai', 80], ['ca', 50], ['dau0', 6]],
+      'Chọn cá hấp hoặc luộc thay cho cá chiên, thêm rau sống.',
+    ],
+    [
+      'Cơm mực xào',
+      [['gao', 60], ['muc', 130], ['cai', 120], ['dau0', 12]],
+      'Dặn ít dầu, gọi thêm một phần canh rau.',
+    ],
+    [
+      'Bún bò nạc, bỏ giò',
+      [['bun', 170], ['bo', 90], ['bc', 80], ['dau0', 7]],
+      'Xin thịt nạc, bỏ giò heo, chừa lại nước dùng.',
+    ],
   ],
   d: [
     [
@@ -502,6 +681,21 @@ const MO = {
         ['dau0', 10],
       ],
       'Xin đậu luộc hoặc chiên sơ, thật nhiều rau.',
+    ],
+    [
+      'Cơm cá lóc kho và canh',
+      [['gao', 55], ['loc', 120], ['mong', 150], ['dau0', 6]],
+      'Gạt bớt nước kho, ăn canh trước.',
+    ],
+    [
+      'Bún mực nhiều rau',
+      [['bun', 160], ['muc', 130], ['cai', 100], ['ca', 50], ['dau0', 5]],
+      'Chọn mực luộc hoặc hấp, thêm rau sống.',
+    ],
+    [
+      'Phở bò nạc buổi tối',
+      [['pho', 140], ['bo', 90], ['cai', 80], ['dau0', 5]],
+      'Gọi thịt nạc, bỏ quẩy, thêm giá.',
     ],
   ],
 };

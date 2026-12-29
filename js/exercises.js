@@ -559,6 +559,291 @@ X.easywalk = {
   c: ['Đi thong thả, thở nhẹ, nói chuyện thoải mái như bình thường', 'Đi ở nơi bằng phẳng, tốt nhất có người đi cùng'],
   e: 'Đi nhanh tới mức hụt hơi',
 };
+/* ---------- Động tác bổ sung ---------- */
+const two = (x, y, s = 1) => [
+    [x, y, s],
+    [x - 4, y, s],
+  ],
+  stand2 = [
+    [113, 150, 1],
+    [106, 150, 1],
+  ],
+  lie = { p: [112, 142], t: 180 },
+  crook = [
+    [154, 150, 1],
+    [150, 150, 1],
+  ];
+Object.assign(X, {
+  wallsit: {
+    n: 'Ngồi tựa tường',
+    m: 'Đùi, mông',
+    s: 1,
+    pr: 'wallb',
+    c: ['Tựa cả lưng vào tường, trượt xuống như ngồi ghế', 'Gối thẳng hàng với cổ chân, mới tập thì ngồi cao hơn', 'Thở đều suốt thời gian giữ'],
+    e: 'Nín thở hoặc chống tay lên đùi',
+    a: { p: [72, 112], t: -90, L: [[104, 150, 1], [100, 150, 1]], A: [[96, 102, -1], [92, 102, -1]] },
+    b: { p: [72, 118], t: -90, L: [[104, 150, 1], [100, 150, 1]], A: [[96, 107, -1], [92, 107, -1]] },
+  },
+  stepup: {
+    n: 'Bước lên bậc',
+    m: 'Đùi, mông',
+    per: 'mỗi chân',
+    pr: 'step',
+    c: ['Dùng bậc thang thấp và chắc, vịn tay nếu cần', 'Đặt cả bàn chân lên bậc rồi đứng thẳng lên', 'Bước xuống chậm, có kiểm soát'],
+    e: 'Lấy đà bằng chân dưới',
+    a: { p: [100, 86], t: -80, L: [[128, 132, 1], [94, 150, 1]], A: [[96, 78, -1], [124, 72, -1]] },
+    b: { p: [125, 67], t: -90, L: [[130, 132, 1], [122, 132, 1]], A: [[142, 52, -1], [112, 60, -1]] },
+  },
+  goblet: {
+    n: 'Squat ôm tạ',
+    m: 'Đùi, mông',
+    w: 1,
+    c: ['Ôm một quả tạ sát ngực', 'Hạ mông xuống giữa hai gót, ngực mở', 'Đẩy cả bàn chân để đứng lên'],
+    e: 'Gối chụm vào trong hoặc nhấc gót',
+    a: st({ A: two(128, 52, -1) }),
+    b: st({ p: [88, 116], t: -66, A: two(126, 86, -1) }),
+  },
+  sbridge: {
+    n: 'Nâng hông một chân',
+    m: 'Mông, đùi sau',
+    per: 'mỗi chân',
+    c: ['Nằm ngửa, một chân co, một chân duỗi', 'Đẩy bằng gót chân co để nâng hông', 'Giữ hai bên hông ngang nhau'],
+    e: 'Hông lệch sang một bên',
+    a: { p: [112, 141], t: 180, L: [[154, 150, 1], [172, 122, 1]], A: [[108, 150, -1], [106, 150, -1]] },
+    b: { p: [105, 119], t: 153, L: [[154, 150, 1], [166, 98, 1]], A: [[106, 150, -1], [104, 150, -1]] },
+  },
+  donkey: {
+    n: 'Quỳ đá chân sau',
+    m: 'Mông',
+    per: 'mỗi bên',
+    c: ['Quỳ bốn điểm, siết bụng, lưng phẳng', 'Đẩy một chân ra sau và lên ngang hông', 'Hạ chậm, không để gối chạm mạnh xuống sàn'],
+    e: 'Võng lưng để đá cao hơn',
+    a: { p: [90, 117], t: -5, L: [[58, 149, 1], [58, 149, 1]], A: [[137, 150, -1], [134, 150, -1]] },
+    b: { p: [90, 117], t: -5, L: [[58, 149, 1], [28, 98, 1]], A: [[137, 150, -1], [134, 150, -1]] },
+  },
+  superman: {
+    n: 'Nằm sấp nâng ngực',
+    m: 'Lưng dưới',
+    c: ['Nằm sấp, tay đưa ra trước, mắt nhìn xuống sàn', 'Nâng nhẹ ngực và tay lên khỏi sàn, dừng 2 giây', 'Hạ xuống thật chậm'],
+    e: 'Ngửa cổ hoặc giật người lên',
+    a: { p: [96, 143], t: -1, L: [[31, 147, 1], [31, 147, 1]], A: [[186, 146, -1], [184, 146, -1]] },
+    b: { p: [96, 143], t: -17, L: [[31, 143, 1], [31, 143, 1]], A: [[182, 112, -1], [180, 114, -1]] },
+  },
+  dip: {
+    n: 'Chống tay lên ghế',
+    m: 'Tay sau, vai',
+    pr: 'chair',
+    c: ['Ghế chắc, tựa vào tường, tay bám mép ghế', 'Hạ mông sát mép ghế tới khi khuỷu tay gập vừa phải', 'Gối gập càng nhiều thì càng dễ'],
+    e: 'Hạ quá sâu làm đau vai',
+    a: { p: [116, 121], t: -92, L: two(158, 150), A: [[100, 119, 1], [98, 119, 1]] },
+    b: { p: [116, 138], t: -92, L: two(158, 150), A: [[100, 119, 1], [98, 119, 1]] },
+  },
+  curl: {
+    n: 'Cuốn tay trước',
+    m: 'Tay trước',
+    w: 1,
+    c: ['Khuỷu tay ép sát thân', 'Cuốn tạ hoặc chai nước lên ngang vai, hạ chậm'],
+    e: 'Đung đưa người lấy đà',
+    a: st({ A: two(116, 81, -1) }),
+    b: st({ A: two(126, 42, -1) }),
+  },
+  squatpress: {
+    n: 'Ngồi đứng rồi đẩy tay',
+    m: 'Toàn thân',
+    w: 1,
+    pr: 'chair',
+    c: ['Giữ hai chai nước ngang vai, ngồi chạm nhẹ ghế', 'Đứng lên rồi đẩy tay qua đầu', 'Thở ra khi đẩy lên'],
+    e: 'Làm quá nhanh làm mất thăng bằng',
+    a: { p: [86, 117], t: -66, L: stand2, A: two(120, 68, -1) },
+    b: st({ A: two(114, -4, -1) }),
+  },
+  crunch: {
+    n: 'Gập bụng nhẹ',
+    m: 'Bụng',
+    c: ['Nằm ngửa co gối, tay trượt trên đùi', 'Nhấc vai khỏi sàn vài phân, thở ra', 'Hạ chậm, cằm cách ngực một nắm tay'],
+    e: 'Kéo cổ hoặc bật cả lưng dậy',
+    a: { ...lie, L: crook, A: two(108, 128, -1) },
+    b: { p: [112, 142], t: 206, L: crook, A: two(114, 112, -1) },
+  },
+  climber: {
+    n: 'Leo núi chậm',
+    m: 'Bụng, tim phổi',
+    s: 1,
+    c: ['Chống tay thẳng, người như tấm ván', 'Kéo từng gối về ngực, đổi chân đều', 'Mệt thì chống tay lên ghế cho dễ hơn'],
+    e: 'Mông nhổm cao',
+    a: { p: [101, 121], t: -22, L: [[106, 146, 1], [40, 148, 1]], A: two(146, 150, -1) },
+    b: { p: [101, 121], t: -22, L: [[40, 148, 1], [106, 146, 1]], A: two(146, 150, -1) },
+  },
+  boxing: {
+    n: 'Đấm gió',
+    m: 'Tim phổi, vai',
+    s: 1,
+    c: ['Chân trước chân sau, gối hơi chùng', 'Đấm thẳng luân phiên hai tay, xoay nhẹ hông', 'Nhịp vừa đủ để vẫn nói được câu ngắn'],
+    e: 'Duỗi khoá mạnh khuỷu tay',
+    a: { p: [106, 88], t: -84, L: [[126, 150, 1], [86, 150, 1]], A: [[153, 46, -1], [126, 40, -1]] },
+    b: { p: [106, 88], t: -84, L: [[126, 150, 1], [86, 150, 1]], A: [[126, 40, -1], [153, 46, -1]] },
+  },
+  highknee: {
+    n: 'Nâng cao gối',
+    m: 'Tim phổi, bụng',
+    s: 1,
+    c: ['Nâng gối ngang hông, tiếp đất bằng nửa bàn chân trước', 'Không cần nhảy, chỉ cần nhịp đều'],
+    e: 'Ngả người ra sau',
+    a: st({ L: [[132, 108, 1], [106, 150, 1]], A: [[90, 68, -1], [132, 56, -1]] }),
+    b: st({ L: [[108, 150, 1], [132, 108, 1]], A: [[132, 56, -1], [90, 68, -1]] }),
+  },
+  sitknee: {
+    n: 'Ngồi ghế nâng gối',
+    m: 'Bụng, đùi trước',
+    per: 'mỗi bên',
+    pr: 'chair',
+    c: ['Ngồi thẳng ở nửa trước ghế, tay bám mép ghế', 'Nâng từng gối lên, dừng 1 giây rồi hạ'],
+    e: 'Ngả lưng ra sau để nâng gối',
+    a: seat(two(106, 118, 1)),
+    b: seat(two(106, 118, 1), [[138, 130, 1], [130, 150, 1]]),
+  },
+  sitbox: {
+    n: 'Ngồi ghế đấm gió',
+    m: 'Tim phổi nhẹ',
+    s: 1,
+    pr: 'chair',
+    c: ['Ngồi thẳng, bàn chân đặt chắc trên sàn', 'Đấm luân phiên hai tay ra trước, thở đều'],
+    e: 'Rụt vai lên sát tai',
+    a: seat([[140, 74, -1], [116, 72, -1]]),
+    b: seat([[116, 72, -1], [140, 74, -1]]),
+  },
+  shoulderm: {
+    n: 'Đẩy vai trên máy',
+    m: 'Vai',
+    w: 1,
+    pr: 'chair',
+    c: ['Lưng tựa ghế, tay cầm ngang tai', 'Đẩy lên chậm, không khoá mạnh khuỷu tay'],
+    e: 'Ưỡn lưng khỏi ghế',
+    a: seat(two(116, 58, -1)),
+    b: seat(two(104, 27, -1)),
+  },
+  tricep: {
+    n: 'Kéo cáp tay sau',
+    m: 'Tay sau',
+    w: 1,
+    c: ['Khuỷu tay ép sát thân', 'Ấn tay cầm xuống tới khi tay duỗi, thả lên chậm'],
+    e: 'Đẩy bằng vai thay vì tay',
+    a: st({ t: -84, A: two(134, 54, -1) }),
+    b: st({ t: -84, A: two(124, 82, -1) }),
+  },
+  legcurl: {
+    n: 'Gập chân sau trên máy',
+    m: 'Đùi sau',
+    w: 1,
+    pr: 'chair',
+    c: ['Chỉnh đệm nằm ngay trên gót', 'Kéo gót về phía dưới ghế, thả ra chậm'],
+    e: 'Nhấc mông khỏi ghế',
+    a: seat(two(106, 116, 1), two(162, 128)),
+    b: seat(two(106, 116, 1), two(118, 146)),
+  },
+  bike: {
+    n: 'Đạp xe tại chỗ',
+    m: 'Tim phổi',
+    s: 1,
+    pr: 'bike',
+    c: ['Chỉnh yên ngang hông, gối còn hơi chùng khi đạp xuống', 'Đạp nhẹ 3 phút đầu rồi tăng dần'],
+    e: 'Để yên quá thấp làm mỏi gối',
+    a: { p: [92, 84], t: -62, L: [[128, 118, 1], [116, 140, 1]], A: two(150, 62, 1) },
+    b: { p: [92, 84], t: -62, L: [[116, 140, 1], [128, 118, 1]], A: two(150, 62, 1) },
+  },
+  armswing: {
+    n: 'Vung tay mở vai',
+    m: 'Khởi động vai',
+    s: 1,
+    c: ['Đưa hai tay từ dưới lên cao rồi hạ xuống nhẹ nhàng', 'Chỉ đưa tới tầm thấy dễ chịu'],
+    e: 'Vung mạnh lấy đà',
+    a: st(),
+    b: st({ A: two(122, -3, -1) }),
+  },
+  /* Giãn cơ: giữ yên, không nhún. */
+  s_calf: {
+    n: 'Giãn bắp chân với tường',
+    m: 'Bắp chân',
+    s: 1,
+    per: 'mỗi bên',
+    pr: 'wall',
+    c: ['Hai tay chống tường, một chân lùi ra sau', 'Giữ gót chân sau chạm sàn, giữa chừng đổi bên'],
+    e: 'Nhấc gót chân sau',
+    a: { p: [106, 90], t: -74, L: [[122, 150, 1], [66, 146, 1]], A: two(149, 50, -1) },
+    b: { p: [110, 91], t: -72, L: [[122, 150, 1], [66, 146, 1]], A: two(149, 50, -1) },
+  },
+  s_quad: {
+    n: 'Kéo gót ra sau',
+    m: 'Đùi trước',
+    s: 1,
+    per: 'mỗi bên',
+    c: ['Vịn tường, nắm cổ chân kéo nhẹ về mông', 'Hai gối sát nhau, giữa chừng đổi bên'],
+    e: 'Ưỡn lưng',
+    a: st({ L: [[92, 88, 1], [108, 150, 1]], A: [[94, 78, 1], [140, 60, -1]] }),
+    b: st({ L: [[92, 82, 1], [108, 150, 1]], A: [[94, 76, 1], [140, 60, -1]] }),
+  },
+  s_fold: {
+    n: 'Gập người thả lỏng',
+    m: 'Đùi sau, lưng',
+    s: 1,
+    c: ['Gối hơi chùng, thả người và tay xuống', 'Cúi tới mức căng nhẹ, thở chậm'],
+    e: 'Nhún để chạm sàn',
+    a: { p: [96, 88], t: 38, L: stand2, A: two(136, 144, -1) },
+    b: { p: [96, 88], t: 46, L: stand2, A: two(132, 148, -1) },
+  },
+  s_chest: {
+    n: 'Mở ngực',
+    m: 'Ngực, vai trước',
+    s: 1,
+    c: ['Đan tay sau lưng, kéo vai ra sau', 'Ngực mở, thở sâu và chậm'],
+    e: 'Đẩy cổ ra trước',
+    a: st({ A: two(92, 76, 1) }),
+    b: st({ t: -93, A: two(80, 68, 1) }),
+  },
+  s_child: {
+    n: 'Tư thế em bé',
+    m: 'Lưng, hông',
+    s: 1,
+    c: ['Quỳ, ngồi mông về gót, vươn tay ra trước', 'Trán thả gần sàn, thở vào lưng'],
+    e: 'Cố ép mông xuống khi đau gối',
+    a: { p: [72, 126], t: 12, L: two(62, 149), A: two(160, 149, -1) },
+    b: { p: [70, 128], t: 13, L: two(62, 149), A: two(162, 149, -1) },
+  },
+  s_knee: {
+    n: 'Nằm ôm gối',
+    m: 'Lưng dưới, mông',
+    s: 1,
+    c: ['Nằm ngửa, ôm hai gối về phía ngực', 'Thả lỏng vai, thở chậm'],
+    e: 'Nhấc đầu và vai lên',
+    a: { ...lie, L: two(118, 104), A: two(94, 112, -1) },
+    b: { ...lie, L: two(112, 102), A: two(90, 112, -1) },
+  },
+  s_breath: {
+    n: 'Ngồi thở sâu',
+    m: 'Hồi phục',
+    s: 1,
+    pr: 'chair',
+    c: ['Ngồi thẳng, đặt tay lên bụng', 'Hít vào 4 nhịp, thở ra 6 nhịp'],
+    e: 'Nhấc vai khi hít vào',
+    a: seat(two(112, 98, -1)),
+    b: seat(two(115, 97, -1)),
+  },
+});
+// Nhóm cơ, dùng cho thư viện và khi đổi bài.
+const GR = {
+  chan: ['Chân', ['squat', 'wallsit', 'stepup', 'lunge', 'legpress', 'goblet', 'squatpress', 'calf']],
+  mong: ['Mông', ['bridge', 'hinge', 'sbridge', 'donkey', 'legcurl']],
+  nguc: ['Ngực', ['wall', 'kneepush', 'pushup', 'chest']],
+  lung: ['Lưng', ['row', 'superman', 'seatrow', 'pulldown']],
+  tay: ['Vai, tay', ['press', 'curl', 'dip', 'shoulderm', 'tricep']],
+  bung: ['Bụng', ['sitknee', 'deadbug', 'birddog', 'crunch', 'kneeplank', 'plank', 'climber']],
+  tim: ['Tim phổi', ['walk', 'boxing', 'highknee', 'sitbox', 'bike', 'balance']],
+  gian: ['Giãn cơ', ['s_calf', 's_quad', 's_fold', 's_chest', 's_child', 's_knee', 's_breath']],
+};
+const groupOf = (id) => Object.keys(GR).find((g) => GR[g][1].includes(id)) || 'tim';
+const GYM_ONLY = ['legpress', 'goblet', 'legcurl', 'chest', 'seatrow', 'pulldown', 'shoulderm', 'tricep', 'bike'];
+const HARD = ['pushup', 'plank', 'sbridge', 'climber', 'squatpress', 'dip', 'lunge', 'highknee', 'superman'];
+const FAST = { march: 260, walk: 260, easywalk: 380, highknee: 230, boxing: 200, sitbox: 260, bike: 240, climber: 320 };
 const LADDER = { push: ['wall', 'kneepush', 'pushup'], core: ['kneeplank', 'plank'] };
 const joint = (a, b, l1, l2, s) => {
   let dx = b[0] - a[0],
@@ -609,7 +894,7 @@ function body(id, k) {
     return (
       ln(q, f ? '#c97f58' : '#f0ae86', 8) +
       ln([q[0], [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2]], f ? '#d8a800' : '#ffd02e', 11) +
-      (x.w && id !== 'legpress'
+      (x.w && id !== 'legpress' && id !== 'legcurl'
         ? `<circle cx="${z[0].toFixed(1)}" cy="${z[1].toFixed(1)}" r="7" fill="${f ? '#7d1c14' : '#e6392b'}"/><circle cx="${z[0].toFixed(1)}" cy="${z[1].toFixed(1)}" r="2" fill="#fff"/>`
         : '')
     );
@@ -638,6 +923,9 @@ function body(id, k) {
   );
 }
 const PROP = {
+  wallb: '<path d="M-20-16H58V154H-20Z" fill="#fff" opacity=".22"/>',
+  step: '<path d="M112 136H172V154H112Z" fill="#fff" opacity=".75"/>',
+  bike: '<g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".7"><path d="M80 88H104M92 90L100 128H142L150 66M142 66H158M84 150H168M100 128L92 150M142 128L160 150"/><circle cx="122" cy="129" r="12"/></g>',
   chair:
     '<path d="M58 78V150M58 125H102M100 125V150" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>',
   wall: '<path d="M153-16H240V154H153Z" fill="#fff" opacity=".22"/>',
@@ -645,7 +933,7 @@ const PROP = {
 };
 const FLOOR = '<path d="M-3000 154H3000V160H-3000Z" fill="#e6392b"/>';
 const fig = (id, live) =>
-  `<svg class="fig" ${live ? `data-ex="${id}"` : ''} viewBox="0 -16 240 176" role="img" aria-label="Hình động tác ${esc(X[id].n)}">${FLOOR}${PROP[X[id].pr] || ''}<g opacity=".32">${body(id, 0)}</g><g class="mv">${body(id, 1)}</g></svg>`;
+  `<svg class="fig g-${groupOf(id)}" ${live ? `data-ex="${id}"` : ''} viewBox="0 -16 240 176" role="img" aria-label="Hình động tác ${esc(X[id].n)}">${FLOOR}${PROP[X[id].pr] || ''}<g opacity=".32">${body(id, 0)}</g><g class="mv">${body(id, 1)}</g></svg>`;
 const still = matchMedia('(prefers-reduced-motion:reduce)');
 function tick(ms) {
   if (!still.matches)
@@ -654,7 +942,7 @@ function tick(ms) {
         g = s.querySelector('.mv');
       if (g) {
         s.querySelector('g').style.display = 'none';
-        g.innerHTML = body(id, 0.5 - 0.5 * Math.cos(ms / (id === 'march' || id === 'walk' || id === 'easywalk' ? 260 : 620)));
+        g.innerHTML = body(id, 0.5 - 0.5 * Math.cos(ms / (FAST[id] || (id.startsWith('s_') ? 1400 : 620))));
       }
     }
   requestAnimationFrame(tick);

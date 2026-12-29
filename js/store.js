@@ -68,7 +68,7 @@ function clean(o) {
     obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const map = (v, ok, a, b) => Object.fromEntries(Object.entries(obj(v)).filter(([k, x]) => ok(k) && n(x, a, b) != null)),
     slot = (k) => k in SL,
-    ex = (k) => k in X;
+    ex = (k) => Object.hasOwn(X, k);
   const p = obj(o?.P),
     q = {
       cm: n(p.cm, 120, 220),
@@ -117,6 +117,7 @@ function clean(o) {
         sets: map(v?.sets, ex, 0, 20),
         ld: map(v?.ld, ex, 0, 500),
         ate: map(v?.ate, slot, 0, 6000),
+        xs: Object.fromEntries(Object.entries(obj(v?.xs)).filter(([a, b]) => ex(a) && typeof b === 'string' && ex(b))),
         sw: map(v?.sw, slot, 0, 9999),
         ex: (Array.isArray(v?.ex) ? v.ex : [])
           .filter((x) => typeof x?.n === 'string' && n(x?.k, 0, 6000) != null)

@@ -1,7 +1,7 @@
 // Có mạng thì lấy bản mới nhất, mất mạng thì dùng bản đã lưu.
-const CACHE = 'pt-giam-can-v2';
+const CACHE = 'pt-giam-can-v3';
 const FILES = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
-  ...['util', 'exercises', 'foods', 'store', 'plan', 'views', 'coach', 'app'].map((n) => `js/${n}.js`)];
+  ...['util', 'exercises', 'foods', 'store', 'plan', 'art', 'sheet', 'views', 'coach', 'app'].map((n) => `js/${n}.js`)];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -20,6 +20,58 @@ const ACT = {
     render();
   },
   play: startPlay,
+  to(v) {
+    if (v === 'tap' || v === 'an') return go(v);
+    const e = $('#' + v);
+    e?.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' });
+    e?.querySelector('input')?.focus({ preventScroll: true });
+  },
+  lib(v) {
+    lib = v;
+    render();
+    keep('lib', v);
+  },
+  eday(v) {
+    eatDay = v;
+    render();
+    keep('eday', v);
+  },
+  info: (v) => openSheet({ t: 'info', id: v }),
+  alt: (v) => openSheet({ t: 'alt', id: v }),
+  menu(v) {
+    const [s, k, list] = v.split('|');
+    openSheet({ t: +list ? 'menu' : 'dish', s, k, q: '', f: 'all' });
+  },
+  mf(v) {
+    sheet.f = v;
+    drawMenu();
+  },
+  pick(v) {
+    const { s, k } = sheet;
+    setDay(s, (d) => {
+      d.sw = { ...d.sw, [k]: mod(+v - base(s), menu(k).length) };
+      if (d.ate?.[k] != null) d.ate[k] = cook(menu(k)[+v], k).kcal;
+    });
+    const n = menu(k)[+v][0];
+    closeSheet();
+    render();
+    toast(`Đã chọn ${n}.`);
+  },
+  useex(v) {
+    const t = today(),
+      e = session(t).ex.find((x) => x.id === sheet.id),
+      from = e.o || e.id;
+    setDay(t, (d) => {
+      d.xs = { ...d.xs };
+      if (v === from) delete d.xs[from];
+      else d.xs[from] = v;
+    });
+    if (play) play.end = 0;
+    closeSheet();
+    render();
+    toast(`Đã đổi sang ${X[v].n.toLowerCase()}.`);
+  },
+  close: () => closeSheet(),
   stepb() {
     draft = readForm();
     stepF--;
@@ -102,16 +154,6 @@ const ACT = {
     });
     render();
   },
-  swap(v) {
-    setDay(today(), (d) => {
-      d.sw = { ...d.sw, [v]: (d.sw?.[v] || 0) + 1 };
-    });
-    if (day(today()).ate?.[v] != null)
-      setDay(today(), (d) => {
-        d.ate[v] = meal(today(), v).kcal;
-      });
-    render();
-  },
   out(v) {
     addFood(...OUT[v]);
   },
@@ -151,7 +193,7 @@ const ACT = {
     render();
   },
   copy() {
-    navigator.clipboard.writeText($('#shop').textContent.split(', ').join('\n')).then(
+    navigator.clipboard.writeText([...document.querySelectorAll('#shop li')].map((x) => x.textContent).join('\n')).then(
       () => toast('Đã chép danh sách đi chợ.'),
       () => toast('Không chép được, bạn bôi đen để chép nhé.'),
     );
@@ -177,6 +219,12 @@ const ACT = {
     render();
   },
 };
+// Vẽ lại xong thì trả tiêu điểm về nút vừa bấm.
+const keep = (a, v) => {
+  const b = $(`[data-a="${a}"][data-v="${v}"]`);
+  b?.focus({ preventScroll: true });
+  b?.scrollIntoView({ block: 'nearest', inline: 'center' });
+};
 let wipeAsk = false;
 function addFood(n, k) {
   setDay(today(), (d) => {
@@ -188,6 +236,7 @@ function addFood(n, k) {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-a]');
   if (b) ACT[b.dataset.a](b.dataset.v, b);
+  if (e.target.id === 'sheet') closeSheet();
 });
 document.addEventListener('change', (e) => {
   const t = e.target,
@@ -215,6 +264,10 @@ document.addEventListener('change', (e) => {
 document.addEventListener('input', (e) => {
   if (e.target.closest('#pf')) draft = readForm();
   if (e.target.id === 'cq') chatDraft = e.target.value;
+  if (e.target.id === 'mq') {
+    sheet.q = e.target.value;
+    drawMenu();
+  }
 });
 document.addEventListener('submit', (e) => {
   e.preventDefault();
